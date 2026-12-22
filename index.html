@@ -1,61 +1,631 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+
+<!DOCTYPE html>
+<html lang="uk">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; color: #0000e9; -webkit-text-stroke: #0000e9}
-    p.p3 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000; min-height: 14.0px}
-    p.p5 {margin: 0.0px 0.0px 12.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000}
-    p.p8 {margin: 0.0px 0.0px 0.0px 0.0px; font: 11.0px 'Helvetica Neue'; color: #000000; color: rgba(0, 0, 0, 0.85); -webkit-text-stroke: rgba(0, 0, 0, 0.85)}
-    span.s1 {font-kerning: none}
-    span.s2 {text-decoration: underline ; font-kerning: none}
-    span.s3 {font-kerning: none; color: #000000; -webkit-text-stroke: 0px #000000}
-    span.s4 {font-kerning: none; background-color: #b3b3b3}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ковбой — Дикий Захід</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#17120e;color:white;font-family:Arial,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;top:12px;left:12px;display:flex;justify-content:space-between;right:12px;pointer-events:none}
+.panel{background:#21180edb;border:1px solid #d6a64c;border-radius:12px;padding:12px;line-height:1.6}
+#help{font-size:13px}
+#shop{position:fixed;right:12px;bottom:12px;width:290px;background:#21180ef2;border:1px solid #d6a64c;border-radius:14px;padding:12px}
+#shop h3{margin:0 0 8px;color:#ffd477}
+.upgrade{display:flex;justify-content:space-between;align-items:center;background:#3a2818;padding:8px;margin:6px 0;border-radius:8px}
+.upgrade small{display:block;color:#d9c4a0}
+button{border:0;border-radius:8px;padding:9px;background:#e6a93c;color:#241609;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4}
+#overlay{position:fixed;inset:0;background:#100b08dd;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+#card{max-width:500px;background:#291b10;border:2px solid #d6a64c;border-radius:18px;padding:28px}
+#card h1{color:#ffd477}
+#centerMsg{position:fixed;top:20%;left:50%;transform:translateX(-50%);font-size:36px;font-weight:bold;pointer-events:none;text-shadow:0 3px 8px black}
+#joystick{position:fixed;left:22px;bottom:24px;width:142px;height:142px;border-radius:50%;border:3px solid #f1c36a;background:#24180b99;touch-action:none;display:none}
+#stick{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#d69b45;border:2px solid #ffe1a0;pointer-events:none}
+#fireBtn{position:fixed;right:24px;bottom:42px;width:82px;height:82px;border-radius:50%;background:#b94b28;color:white;border:3px solid #ffe1a0;display:none;touch-action:none}
+@media(max-width:800px),(pointer:coarse){
+#help{display:none}
+#joystick,#fireBtn{display:block}
+#shop{left:10px;right:10px;bottom:10px;width:auto}
+.upgrade{padding:5px;margin:4px 0}
+}
+</style>
 </head>
 <body>
-<p class="p1"><span class="s1">ƒƒ</span></p>
-<p class="p2"><span class="s2">ТестЛаб</span></p>
-<p class="p2"><span class="s2">Переваги</span><span class="s3"> </span><span class="s2">Інтерактив</span><span class="s3"> </span><span class="s2">Контакти</span></p>
-<p class="p3"><span class="s1"></span><br></p>
-<p class="p2"><span class="s2">Переваги</span><span class="s3"> </span><span class="s2">Інтерактив</span><span class="s3"> </span><span class="s2">Контакти</span></p>
-<p class="p3"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">Готово до тестування та адаптації</span></p>
-<h1 style="margin: 0.0px 0.0px 16.1px 0.0px; font: 24.0px Times; -webkit-text-stroke: #000000"><span class="s1"><b>Сучасний вебдосвід із чистою архітектурою</b></span></h1>
-<p class="p5"><span class="s1">Тестова сторінка для перевірки типографіки, контрастності, адаптивної сітки, темної теми та миттєвих сценаріїв взаємодії без перезавантаження.</span></p>
-<p class="p2"><span class="s2">Спробувати інтерактив Написати повідомлення</span></p>
-<p class="p5"><span class="s1">Ключові якості</span></p>
-<h2 style="margin: 0.0px 0.0px 14.9px 0.0px; font: 18.0px Times; -webkit-text-stroke: #000000"><span class="s1"><b>Три основи стабільного інтерфейсу</b></span></h2>
-<p class="p3"><span class="s1"></span><br></p>
-<h3 style="margin: 0.0px 0.0px 14.0px 0.0px; font: 14.0px Times; -webkit-text-stroke: #000000"><span class="s1"><b>Швидкість</b></span></h3>
-<p class="p5"><span class="s1">Мінімум зайвих залежностей, легка стилізація та миттєва реакція елементів керування без затримок рендерингу.</span></p>
-<p class="p3"><span class="s1"></span><br></p>
-<h3 style="margin: 0.0px 0.0px 14.0px 0.0px; font: 14.0px Times; -webkit-text-stroke: #000000"><span class="s1"><b>Адаптивність</b></span></h3>
-<p class="p5"><span class="s1">Гнучка сітка та коректні відступи автоматично підлаштовуються під смартфони, планшети та широкоформатні монітори.</span></p>
-<p class="p3"><span class="s1"></span><br></p>
-<h3 style="margin: 0.0px 0.0px 14.0px 0.0px; font: 14.0px Times; -webkit-text-stroke: #000000"><span class="s1"><b>Інтерактивність</b></span></h3>
-<p class="p5"><span class="s1">Живі стани, доступні фокуси, лічильник подій та миттєві toast-сповіщення роблять перевірку сценаріїв наочною.</span></p>
-<p class="p1"><span class="s1">Стан у реальному часі</span></p>
-<h2 style="margin: 0.0px 0.0px 14.9px 0.0px; font: 18.0px Times; -webkit-text-stroke: #000000"><span class="s1"><b>Інтерактивний лічильник</b></span></h2>
-<p class="p5"><span class="s1">Перевірте роботу кнопок зміни стану та миттєвих сповіщень.</span></p>
-<p class="p1"><span class="s1">Поточне значення</span></p>
-<p class="p1"><span class="s1">0</span></p>
-<p class="p8"><span class="s4">− Скинути +</span></p>
-<p class="p1"><span class="s1">Зворотний зв'язок</span></p>
-<h2 style="margin: 0.0px 0.0px 14.9px 0.0px; font: 18.0px Times; -webkit-text-stroke: #000000"><span class="s1"><b>Надіслати тестове повідомлення</b></span></h2>
-<p class="p5"><span class="s1">Заповніть форму нижче — дані перевіряться локально, а ви отримаєте миттєве сповіщення.</span></p>
-<p class="p1"><span class="s1">Ім'я</span></p>
-<p class="p1"><span class="s1">Електронна пошта</span></p>
-<p class="p1"><span class="s1">Повідомлення</span></p>
-<p class="p5"><span class="s1">Дані не відправляються на зовнішній сервер.</span></p>
-<p class="p8"><span class="s4">Надіслати</span></p>
-<p class="p1"><span class="s1">© ТестЛаб. Усі права захищено.</span></p>
-<p class="p2"><span class="s2">Переваги</span><span class="s3"> </span><span class="s2">Лічильник</span><span class="s3"> </span><span class="s2">Контакти</span></p>
-<p class="p3"><span class="s1"></span><br></p>
+
+<div id="hud">
+<div class="panel" id="stats">Хвиля: 1 / 10<br>Монети: 0<br>Бандити: 0<br>Здоров'я: 100</div>
+<div class="panel" id="help">Джойстик — рух<br>Миша — напрямок<br>ЛКМ — стріляти</div>
+</div>
+
+<div id="centerMsg"></div>
+
+<div id="shop">
+<h3>🤠 Крамниця</h3>
+<div class="upgrade">
+<div><b>Швидкість стрільби</b><small id="rateInfo">Рівень 0</small></div>
+<button id="rateBtn">25 🪙</button>
+</div>
+<div class="upgrade">
+<div><b>Сила кулі</b><small id="damageInfo">Рівень 0</small></div>
+<button id="damageBtn">30 🪙</button>
+</div>
+<div class="upgrade">
+<div><b>Розмір кулі</b><small id="sizeInfo">Рівень 0</small></div>
+<button id="sizeBtn">20 🪙</button>
+</div>
+</div>
+
+<div id="joystick"><div id="stick"></div></div>
+<button id="fireBtn">ВОГОНЬ</button>
+
+<div id="overlay">
+<div id="card">
+<h1>🤠 КОВБОЙ</h1>
+<p>Захисти містечко від бандитів!</p>
+<p>Пройди 10 хвиль, збирай монети та покращуй свій револьвер.</p>
+<p>Джойстик — рух. Миша — приціл. ЛКМ або кнопка ВОГОНЬ — стріляти.</p>
+<button id="start">ПОЧАТИ ГРУ</button>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9bc4d5);
+scene.fog=new THREE.Fog(0xc9a66b,35,85);
+
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,150);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffe6c1,0x76513a,1.35));
+
+const sun=new THREE.DirectionalLight(0xffe1ad,2);
+sun.position.set(-15,28,12);
+scene.add(sun);
+
+function material(color){
+return new THREE.MeshStandardMaterial({color});
+}
+
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(130,130),
+material(0xc69a56)
+);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
+
+function box(w,h,d,color,x,y,z){
+const m=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+material(color)
+);
+m.position.set(x,y,z);
+m.castShadow=true;
+scene.add(m);
+return m;
+}
+
+function cylinder(r1,r2,h,color,x,y,z){
+const m=new THREE.Mesh(
+new THREE.CylinderGeometry(r1,r2,h,10),
+material(color)
+);
+m.position.set(x,y,z);
+m.castShadow=true;
+scene.add(m);
+return m;
+}
+
+// Дерева
+for(let i=0;i<34;i++){
+let x=(Math.random()-.5)*95;
+let z=(Math.random()-.5)*95;
+
+if(Math.abs(x)<12&&Math.abs(z)<12)continue;
+
+let r=.5+Math.random()*.8;
+cylinder(0,.35*r,1.5*r,0x5d4527,x,.75*r,z);
+
+let crown=new THREE.Mesh(
+new THREE.SphereGeometry(1,8,6),
+material(0x55713b)
+);
+crown.scale.set(1.3*r,.75*r,1.1*r);
+crown.position.set(x,1.6*r,z);
+scene.add(crown);
+}
+
+// Будинки
+for(let [x,z,c] of [
+[-13,-8,0x98633b],
+[13,-11,0xa36b3d],
+[-15,12,0x805034],
+[15,13,0x9a6037]
+]){
+box(7,5,6,c,x,2.5,z);
+
+let roof=new THREE.Mesh(
+new THREE.ConeGeometry(5,2.4,4),
+material(0x5a3020)
+);
+roof.position.set(x,6.1,z);
+roof.rotation.y=Math.PI/4;
+scene.add(roof);
+}
+
+// Ковбой
+const player=new THREE.Group();
+scene.add(player);
+
+const pants=material(0x493b32);
+const shirt=material(0x315b78);
+const skin=material(0xc98d5c);
+const hat=material(0x4b2d19);
+
+const legs=new THREE.Mesh(
+new THREE.CylinderGeometry(.32,.35,.85,10),pants
+);
+legs.position.y=.65;
+player.add(legs);
+
+const torso=new THREE.Mesh(
+new THREE.CylinderGeometry(.34,.42,.9,10),shirt
+);
+torso.position.y=1.35;
+player.add(torso);
+
+const head=new THREE.Mesh(
+new THREE.SphereGeometry(.28,12,10),skin
+);
+head.position.y=2.02;
+player.add(head);
+
+const brim=new THREE.Mesh(
+new THREE.CylinderGeometry(.58,.58,.07,16),hat
+);
+brim.position.y=2.28;
+player.add(brim);
+
+const crown=new THREE.Mesh(
+new THREE.CylinderGeometry(.32,.38,.32,12),hat
+);
+crown.position.y=2.46;
+player.add(crown);
+
+const gun=box(.13,.13,.62,0x34383b,0,0,0);
+gun.parent=player;
+gun.position.set(.42,1.48,-.38);
+
+// Керування
+let mouse={x:innerWidth/2,y:innerHeight/2};
+let shooting=false;
+let started=false;
+let joy={x:0,y:0,active:false};
+
+const joyBase=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+const fireBtn=document.getElementById("fireBtn");
+
+function moveStick(e){
+const r=joyBase.getBoundingClientRect();
+const cx=r.left+r.width/2;
+const cy=r.top+r.height/2;
+
+let dx=e.clientX-cx;
+let dy=e.clientY-cy;
+let max=43;
+let len=Math.hypot(dx,dy);
+
+if(len>max){
+dx=dx/len*max;
+dy=dy/len*max;
+}
+
+joy.x=dx/max;
+joy.y=dy/max;
+
+stick.style.transform=`translate(${dx}px,${dy}px)`;
+}
+
+function releaseStick(){
+joy.x=0;
+joy.y=0;
+joy.active=false;
+stick.style.transform="translate(0,0)";
+}
+
+joyBase.addEventListener("pointerdown",e=>{
+e.preventDefault();
+joy.active=true;
+joyBase.setPointerCapture(e.pointerId);
+moveStick(e);
+});
+
+joyBase.addEventListener("pointermove",e=>{
+if(joy.active)moveStick(e);
+});
+
+joyBase.addEventListener("pointerup",releaseStick);
+joyBase.addEventListener("pointercancel",releaseStick);
+
+fireBtn.addEventListener("pointerdown",e=>{
+e.preventDefault();
+shooting=true;
+fireBtn.setPointerCapture(e.pointerId);
+});
+fireBtn.addEventListener("pointerup",()=>shooting=false);
+fireBtn.addEventListener("pointercancel",()=>shooting=false);
+
+addEventListener("mousemove",e=>{
+mouse.x=e.clientX;
+mouse.y=e.clientY;
+});
+
+addEventListener("mousedown",e=>{
+if(e.button===0)shooting=true;
+});
+
+addEventListener("mouseup",e=>{
+if(e.button===0)shooting=false;
+});
+
+addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+
+// Стан гри
+let coins=0;
+let wave=1;
+let kills=0;
+let health=100;
+
+let rate=0;
+let damage=0;
+let size=0;
+
+let bandits=[];
+let bullets=[];
+let drops=[];
+
+let lastShot=0;
+let waveWait=0;
+
+const costs={rate:25,damage:30,size:20};
+
+function updateShop(){
+for(let k of ["rate","damage","size"]){
+let level={rate,damage,size}[k];
+
+document.getElementById(k+"Info").textContent="Рівень "+level;
+document.getElementById(k+"Btn").textContent=
+costs[k]*(level+1)+" 🪙";
+
+document.getElementById(k+"Btn").disabled=
+coins<costs[k]*(level+1)||level>=5;
+}
+}
+
+function buy(k){
+let level={rate,damage,size}[k];
+let cost=costs[k]*(level+1);
+
+if(coins<cost||level>=5)return;
+
+coins-=cost;
+
+if(k==="rate")rate++;
+if(k==="damage")damage++;
+if(k==="size")size++;
+
+updateShop();
+}
+
+["rate","damage","size"].forEach(k=>{
+document.getElementById(k+"Btn").onclick=()=>buy(k);
+});
+
+// Створення бандитів
+function makeBandit(){
+let a=Math.random()*Math.PI*2;
+let r=23+Math.random()*9;
+
+let g=new THREE.Group();
+scene.add(g);
+
+g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
+
+let body=new THREE.Mesh(
+new THREE.CylinderGeometry(.32,.38,.9,8),
+material(0x71352c)
+);
+body.position.y=1.15;
+g.add(body);
+
+let head=new THREE.Mesh(
+new THREE.SphereGeometry(.25,10,8),
+material(0x9b694a)
+);
+head.position.y=1.82;
+g.add(head);
+
+let b=new THREE.Mesh(
+new THREE.CylinderGeometry(.38,.38,.07,12),
+material(0x28201b)
+);
+b.position.y=2.04;
+g.add(b);
+
+g.userData={
+hp:2+Math.floor(wave*.65),
+speed:1.05+wave*.09
+};
+
+bandits.push(g);
+}
+
+function spawnWave(){
+let count=4+wave*2;
+
+for(let i=0;i<count;i++)makeBandit();
+
+document.getElementById("centerMsg").textContent=
+"ХВИЛЯ "+wave;
+
+setTimeout(()=>{
+document.getElementById("centerMsg").textContent="";
+},1600);
+}
+
+// Стрільба
+function shoot(){
+let now=performance.now();
+let interval=Math.max(150,520-rate*65);
+
+if(now-lastShot<interval)return;
+lastShot=now;
+
+let dir=new THREE.Vector3(
+Math.sin(player.rotation.y),
+0,
+-Math.cos(player.rotation.y)
+);
+
+let b=new THREE.Mesh(
+new THREE.SphereGeometry(.13+size*.045,8,8),
+material(0xffd34e)
+);
+
+b.position.copy(player.position)
+.add(new THREE.Vector3(0,1.5,0))
+.add(dir.clone());
+
+scene.add(b);
+
+bullets.push({
+mesh:b,
+dir:dir,
+speed:30,
+life:1.3,
+damage:1+damage
+});
+}
+
+function killBandit(i){
+let e=bandits[i];
+
+scene.remove(e);
+bandits.splice(i,1);
+
+kills++;
+coins+=5+Math.floor(wave/2);
+
+if(Math.random()<.25){
+let d=new THREE.Mesh(
+new THREE.CylinderGeometry(.22,.22,.06,12),
+material(0xffc32d)
+);
+
+d.position.set(e.position.x,.35,e.position.z);
+scene.add(d);
+drops.push(d);
+}
+
+updateShop();
+}
+
+// Завершення гри
+function endGame(win){
+started=false;
+
+document.getElementById("overlay").style.display="flex";
+
+document.getElementById("card").innerHTML=`
+<h1>${win?"ПЕРЕМОГА! 🤠":"ГРУ ЗАВЕРШЕНО"}</h1>
+<p>${win?"Ти очистив Дикий Захід!":"Бандити захопили містечко."}</p>
+<p>Знищено бандитів: ${kills}<br>
+Монет: ${coins}</p>
+<button onclick="resetGame()">ГРАТИ ЩЕ РАЗ</button>
+`;
+}
+
+function resetGame(){
+bandits.forEach(x=>scene.remove(x));
+bullets.forEach(x=>scene.remove(x.mesh));
+drops.forEach(x=>scene.remove(x));
+
+bandits=[];
+bullets=[];
+drops=[];
+
+coins=0;
+wave=1;
+kills=0;
+health=100;
+
+rate=0;
+damage=0;
+size=0;
+
+player.position.set(0,0,0);
+
+updateShop();
+
+document.getElementById("overlay").style.display="none";
+
+started=true;
+spawnWave();
+}
+
+document.getElementById("start").onclick=resetGame;
+
+// Основна логіка
+function update(dt){
+if(!started)return;
+
+// Рух джойстиком
+let move=new THREE.Vector3(joy.x,0,joy.y);
+
+if(move.lengthSq()>.01){
+move.normalize().multiplyScalar(
+9*dt*Math.min(1,Math.hypot(joy.x,joy.y))
+);
+}
+
+player.position.add(move);
+
+player.position.x=THREE.MathUtils.clamp(player.position.x,-27,27);
+player.position.z=THREE.MathUtils.clamp(player.position.z,-27,27);
+
+// Напрямок ковбоя
+let dx=mouse.x-innerWidth/2;
+let dy=mouse.y-innerHeight/2;
+
+player.rotation.y=Math.atan2(dx,Math.max(1,Math.abs(dy)))*(dy>0?-1:1);
+
+if(shooting)shoot();
+
+// Кулі
+for(let i=bullets.length-1;i>=0;i--){
+let b=bullets[i];
+
+b.mesh.position.addScaledVector(b.dir,b.speed*dt);
+b.life-=dt;
+
+let hit=false;
+
+for(let j=bandits.length-1;j>=0;j--){
+let target=bandits[j].position.clone();
+target.y+=1;
+
+if(b.mesh.position.distanceTo(target)<.9){
+bandits[j].userData.hp-=b.damage;
+
+if(bandits[j].userData.hp<=0){
+killBandit(j);
+}
+
+hit=true;
+break;
+}
+}
+
+if(hit||b.life<=0){
+scene.remove(b.mesh);
+bullets.splice(i,1);
+}
+}
+
+// Бандити переслідують ковбоя
+for(let e of bandits){
+let to=player.position.clone().sub(e.position);
+let dist=to.length();
+
+if(dist>4){
+to.normalize();
+e.position.addScaledVector(to,e.userData.speed*dt);
+e.rotation.y=Math.atan2(to.x,-to.z);
+}else{
+health-=Math.max(3,wave*.8)*dt;
+}
+}
+
+// Монети
+for(let i=drops.length-1;i>=0;i--){
+if(drops[i].position.distanceTo(player.position)<1.5){
+coins+=3;
+scene.remove(drops[i]);
+drops.splice(i,1);
+updateShop();
+}
+}
+
+// Наступна хвиля
+if(bandits.length===0){
+waveWait+=dt;
+
+if(waveWait>2.5){
+if(wave>=10){
+endGame(true);
+return;
+}
+
+wave++;
+waveWait=0;
+spawnWave();
+}
+}else{
+waveWait=0;
+}
+
+// Інтерфейс
+document.getElementById("stats").innerHTML=`
+Хвиля: ${wave} / 10<br>
+Монети: ${coins}<br>
+Бандити: ${bandits.length}<br>
+Здоров'я: ${Math.max(0,Math.ceil(health))}
+`;
+
+if(health<=0)endGame(false);
+}
+
+// Камера
+let prev=performance.now();
+
+function loop(now){
+let dt=Math.min(.04,(now-prev)/1000);
+prev=now;
+
+update(dt);
+
+camera.position.lerp(
+new THREE.Vector3(
+player.position.x,
+12,
+player.position.z+17
+),.09
+);
+
+camera.lookAt(player.position.x,0,player.position.z);
+
+renderer.render(scene,camera);
+
+requestAnimationFrame(loop);
+}
+
+updateShop();
+requestAnimationFrame(loop);
+</script>
 </body>
 </html>
