@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ковбой — Дикий Захід</title>
-<meta name="claude:search" content="Ізометрична тривимірна аркадна гра-шутер про шерифа Дикого Заходу, який захищає містечко від десяти хвиль бандитів у чорних банданах. У крамниці купуються п'ять видів зброї — револьвер, дробовик, вінчестер, гатлінг і динаміт — а також автоматичні турелі, які гравець розставляє по арені. Виглядає як стилізований низькополігональний пустельний ландшафт із дюнами, скелями-месами, кактусами, салуном, ґрунтовою дорогою та перекотиполем.">
+<meta name="claude:search" content="Ізометрична тривимірна аркадна гра-шутер про шерифа Дикого Заходу, який захищає містечко від двадцяти хвиль бандитів у чорних банданах. У крамниці купуються п'ять видів зброї — револьвер, дробовик, вінчестер, гатлінг і динаміт — а також автоматичні турелі, які гравець розставляє по арені. Виглядає як стилізований низькополігональний пустельний ландшафт із дюнами, скелями-месами, кактусами, салуном, ґрунтовою дорогою та перекотиполем.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0d0906;color:#f7e9d2;
@@ -22,18 +22,35 @@ box-shadow:0 6px 20px #000a,inset 0 1px 0 #ffd99a44;border-radius:14px;padding:1
 </style>
 
 <style>
-#hud{position:fixed;top:0;left:0;right:0;padding:14px;display:flex;
+#hud{position:fixed;top:0;left:0;right:0;padding:12px 14px;display:flex;
 justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;z-index:5}
-#stats{min-width:206px;font-size:14px;line-height:1.5}
-#stats .row{display:flex;justify-content:space-between;gap:14px}
-#hpWrap{margin-top:9px;height:12px;border-radius:7px;background:#120b06;
-border:1px solid #6b4a22;overflow:hidden}
-#hpBar{height:100%;width:100%;border-radius:6px;
-background:linear-gradient(90deg,#4caf50,#9ad14f);transition:width .18s linear}
-#hpBar.mid{background:linear-gradient(90deg,#e0a327,#f3d14b)}
-#hpBar.low{background:linear-gradient(90deg,#c0392b,#e4663f)}
-#help{font-size:12.5px;line-height:1.7;opacity:.92;text-align:right}
+#stats{font-size:13.5px;line-height:1.55;min-width:156px}
+#stats .row{display:flex;justify-content:space-between;gap:16px}
+#help{margin-top:8px;font-size:11.5px;line-height:1.65;opacity:.78;width:244px}
 #help kbd{background:#5a3d1d;border:1px solid #c89a4e;border-radius:5px;padding:1px 6px;font-size:11px}
+
+/* правий верх: гаманець і здоров'я під ним */
+#right{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+#purse{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 7px;
+background:linear-gradient(180deg,#4a3115f2,#241706f2);border:2px solid #ffce73;
+border-radius:999px;box-shadow:0 6px 18px #000a,inset 0 1px 0 #ffe9b866}
+#coinIco{width:34px;height:34px;border-radius:50%;font-size:18px;font-weight:900;
+background:radial-gradient(circle at 34% 28%,#fff3c4,#f0b63a 55%,#a9741a);
+border:2px solid #ffeab0;box-shadow:0 2px 6px #0008,inset 0 -3px 7px #00000055;
+display:flex;align-items:center;justify-content:center;color:#7d5210;
+text-shadow:0 1px 0 #ffeab0}
+#coinAmt{font-size:23px;font-weight:900;color:#ffd97f;letter-spacing:.5px;
+text-shadow:0 2px 0 #6b3a10,0 5px 12px #000;min-width:54px;text-align:right}
+#coinAmt.bump{animation:bump .3s ease-out}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+#hpWrap{position:relative;width:212px;height:21px;border-radius:11px;background:#1a1109;
+border:2px solid #c89a4e;overflow:hidden;box-shadow:0 4px 14px #0009,inset 0 2px 5px #0008}
+#hpBar{height:100%;width:100%;border-radius:9px;
+background:linear-gradient(180deg,#8fe06a,#3f9b2f);transition:width .18s linear}
+#hpBar.mid{background:linear-gradient(180deg,#f5d35a,#d99321)}
+#hpBar.low{background:linear-gradient(180deg,#f0785a,#b32d1c)}
+#hpTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+font-size:12px;font-weight:800;letter-spacing:.6px;color:#fff8ea;text-shadow:0 1px 3px #000}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s;
 background:radial-gradient(ellipse at center,#0000 42%,#8b1a0eaa 100%)}
 #centerMsg{position:fixed;top:16%;left:50%;transform:translateX(-50%);
@@ -44,102 +61,73 @@ transition:opacity .4s,transform .4s;white-space:nowrap}
 </style>
 
 <div id="hud">
-  <div class="panel" id="stats">
-    <div class="row"><span>Хвиля</span><b class="gold" id="sWave">1 / 10</b></div>
-    <div class="row"><span>Монети</span><b class="gold" id="sCoins">0</b></div>
-    <div class="row"><span>Бандити</span><b id="sBandits">0</b></div>
-    <div class="row"><span>Зброя</span><b class="gold" id="sGun">Револьвер</b></div>
-    <div id="hpWrap"><div id="hpBar"></div></div>
+  <div>
+    <div class="panel" id="stats">
+      <div class="row"><span>Хвиля</span><b class="gold" id="sWave">1 / 20</b></div>
+      <div class="row"><span>Бандити</span><b id="sBandits">0</b></div>
+    </div>
+    <div class="panel" id="help">
+      <kbd>WASD</kbd> — рух · миша — приціл<br>
+      <kbd>ЛКМ</kbd> / <kbd>Пробіл</kbd> — вогонь<br>
+      <kbd>1</kbd>…<kbd>5</kbd> — зброя · колесо — масштаб
+    </div>
   </div>
-  <div class="panel" id="help">
-    <kbd>WASD</kbd> / джойстик — рух<br>Миша — приціл<br>
-    <kbd>ЛКМ</kbd> / <kbd>Пробіл</kbd> — вогонь<br>
-    <kbd>1</kbd>…<kbd>5</kbd> — зброя<br>
-    <kbd>Q</kbd> <kbd>E</kbd> — поворот камери
+  <div id="right">
+    <div id="purse"><div id="coinIco">★</div><div id="coinAmt">0</div></div>
+    <div id="hpWrap"><div id="hpBar"></div><div id="hpTxt">100</div></div>
   </div>
 </div>
 <div id="vignette"></div>
 <div id="centerMsg"></div>
 
 <style>
-#shop{position:fixed;right:14px;bottom:14px;width:300px;z-index:5;
-background:linear-gradient(180deg,#352413f5,#1b1208f7);border:1px solid #c89a4e;
-border-radius:16px;padding:12px;box-shadow:0 10px 30px #000b,inset 0 1px 0 #ffd99a44}
-#shop h3{margin:0 0 9px;font-size:15px;letter-spacing:1px;color:#ffd37a;
-text-shadow:0 2px 3px #000;display:flex;justify-content:space-between;align-items:center}
-#shopToggle{background:none;box-shadow:none;color:#ffd37a;font-size:17px;padding:0 4px;display:none}
-#tabs{display:flex;gap:5px;margin-bottom:7px}
-.tab{flex:1;padding:6px 2px;font-size:11.5px;letter-spacing:.5px;
-background:linear-gradient(180deg,#6a4820,#4a3014);color:#f0dcb8;box-shadow:0 2px 0 #2d1d0c}
-.tab.on{background:linear-gradient(180deg,#ffd579,#e09a2c);color:#2a1707;box-shadow:0 2px 0 #8a5713}
-.page{display:none}.page.on{display:block}
-.up{display:flex;align-items:center;gap:9px;background:#00000040;border:1px solid #6b4a2288;
-border-radius:10px;padding:7px 8px;margin:6px 0}
-.up.active{border-color:#ffd37a;background:#ffd37a1c;box-shadow:inset 0 0 12px #ffb84722}
-.up .ico{font-size:19px;width:24px;text-align:center}
-.up .mid{flex:1;min-width:0}
-.up .nm{font-size:12.5px;font-weight:700}
-.up .ds{font-size:10.5px;opacity:.7;margin-top:2px;line-height:1.3}
-.pips{display:flex;gap:3px;margin-top:4px}
-.pip{width:15px;height:5px;border-radius:3px;background:#4b3317}
-.pip.on{background:linear-gradient(90deg,#ffcf6a,#f0a02a);box-shadow:0 0 6px #f0a02a99}
-button{font-family:inherit;border:0;cursor:pointer;font-weight:700;border-radius:9px;color:#2a1707;
-background:linear-gradient(180deg,#ffd579,#e09a2c);box-shadow:0 3px 0 #8a5713,0 4px 10px #0007;
-transition:transform .08s,filter .15s}
-button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #8a5713}
-button:disabled{filter:grayscale(.75) brightness(.7);cursor:default;box-shadow:0 3px 0 #3b2a14}
-.up button{padding:7px 9px;font-size:12px;white-space:nowrap;min-width:62px}
-.up button.sel{background:linear-gradient(180deg,#9fe07a,#4f9b32);box-shadow:0 3px 0 #2d6318}
-#place{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:7;display:none;
+/* Уся крамниця — один ряд іконок унизу: зброя | покращення | турелі */
+/* left/right:0 замість left:50% — інакше ширина смужки обмежена половиною екрана
+   і плитки переносяться на другий рядок там, де місця вистачає */
+#bar{position:fixed;left:0;right:0;bottom:12px;z-index:5;pointer-events:none;
+display:flex;flex-direction:column;align-items:center;gap:5px}
+#tiles,#barName{pointer-events:auto}
+#barName{font-size:12.5px;color:#ffd37a;text-shadow:0 2px 4px #000;height:16px;
+letter-spacing:.4px;white-space:nowrap;pointer-events:none}
+#tiles{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:6px;
+padding:8px 10px;max-width:96vw;
+background:linear-gradient(180deg,#352413ef,#1b1208f5);border:1px solid #c89a4e;
+border-radius:16px;box-shadow:0 8px 26px #000b,inset 0 1px 0 #ffd99a44}
+.sep{width:1px;margin:2px 3px;background:linear-gradient(180deg,#0000,#c89a4e99,#0000)}
+.tile{position:relative;width:54px;height:54px;padding:0;border-radius:12px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+background:linear-gradient(180deg,#6a4820,#3d2810);box-shadow:0 3px 0 #22160a;color:#f3e3c4}
+.tile .ti{display:flex;line-height:0}
+.tile .ti svg{width:26px;height:26px;fill:currentColor;display:block}
+.tile .tp{font-size:10.5px;font-weight:800;color:#ffd37a;line-height:1}
+.tile .key{position:absolute;top:2px;left:5px;font-size:9px;opacity:.6}
+.tile.own{background:linear-gradient(180deg,#86632f,#4a3115)}
+.tile.on{background:linear-gradient(180deg,#ffd579,#e09a2c);color:#3a2206;
+box-shadow:0 3px 0 #8a5713,0 0 16px #ffb84777}
+.tile.on .tp,.tile.on .key{color:#4a2c06;opacity:.8}
+.tile:disabled{filter:grayscale(.7) brightness(.62)}
+/* активна зброя теж disabled (її не можна «взяти» ще раз) — але сіріти не повинна */
+.tile.on:disabled{filter:none}
+.tile .pips{display:flex;gap:2px}
+.tile .pip{width:7px;height:4px;border-radius:2px;background:#2a1b0c}
+.tile .pip.on{background:linear-gradient(90deg,#ffcf6a,#f0a02a)}
+#place{position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:7;display:none;
 text-align:center;pointer-events:none}
 #place .hint{background:#1d1207e8;border:1px solid #c89a4e;border-radius:12px;
 padding:8px 16px;font-size:13px;color:#ffd37a}
-#placeBtn{display:none;margin-top:8px;padding:12px 24px;font-size:15px;pointer-events:auto}
+#placeBtn{margin-top:8px;padding:12px 24px;font-size:15px;pointer-events:auto}
 #placeCancel{margin-top:8px;margin-left:8px;padding:12px 18px;font-size:15px;pointer-events:auto;
 background:linear-gradient(180deg,#d98b7a,#a4412c);color:#2a0d07;box-shadow:0 3px 0 #5e2013}
+button{font-family:inherit;border:0;cursor:pointer;font-weight:700;border-radius:9px;color:#2a1707;
+background:linear-gradient(180deg,#ffd579,#e09a2c);box-shadow:0 3px 0 #8a5713,0 4px 10px #0007;
+transition:transform .08s,filter .15s}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{cursor:default}
 </style>
 
-<div id="shop">
-  <h3><span>🤠 КРАМНИЦЯ</span><span><span class="gold" id="shopCoins">0 🪙</span>
-    <button id="shopToggle">▾</button></span></h3>
-  <div id="shopBody">
-    <div id="tabs">
-      <button class="tab on" data-t="w">ЗБРОЯ</button>
-      <button class="tab" data-t="u">ПОКРАЩЕННЯ</button>
-      <button class="tab" data-t="t">ТУРЕЛІ</button>
-    </div>
-
-    <div class="page on" id="pageW"></div>
-
-    <div class="page" id="pageU">
-      <div class="up"><div class="ico">⚡</div>
-        <div class="mid"><div class="nm">Швидкість стрільби</div><div class="pips" id="ratePips"></div></div>
-        <button id="rateBtn">25 🪙</button></div>
-      <div class="up"><div class="ico">💥</div>
-        <div class="mid"><div class="nm">Сила кулі</div><div class="pips" id="damagePips"></div></div>
-        <button id="damageBtn">30 🪙</button></div>
-      <div class="up"><div class="ico">🎯</div>
-        <div class="mid"><div class="nm">Розмір кулі</div><div class="pips" id="sizePips"></div></div>
-        <button id="sizeBtn">20 🪙</button></div>
-      <div class="up"><div class="ico">❤️</div>
-        <div class="mid"><div class="nm">Аптечка (+40)</div><div class="pips" id="healPips"></div></div>
-        <button id="healBtn">35 🪙</button></div>
-    </div>
-
-    <div class="page" id="pageT">
-      <div class="up"><div class="ico">🗼</div>
-        <div class="mid"><div class="nm">Турель</div>
-          <div class="ds">Сама стріляє по бандитах. Постав її там, де вони сунуть.</div></div>
-        <button id="turretBtn">90 🪙</button></div>
-      <div class="up"><div class="ico">🔧</div>
-        <div class="mid"><div class="nm">Полагодити всі</div>
-          <div class="ds">Повертає турелям повне здоров'я.</div></div>
-        <button id="repairBtn">40 🪙</button></div>
-      <div class="up"><div class="ico">🎖️</div>
-        <div class="mid"><div class="nm">Сила турелей</div><div class="pips" id="turpowPips"></div></div>
-        <button id="turpowBtn">60 🪙</button></div>
-    </div>
-  </div>
+<div id="bar">
+  <div id="barName">Револьвер</div>
+  <div id="tiles"></div>
 </div>
 
 <div id="place">
@@ -168,15 +156,14 @@ letter-spacing:1px;opacity:.75;pointer-events:none}
 #joystick .lbl{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:11px;
 letter-spacing:1px;opacity:.75;pointer-events:none}
 @media (max-width:860px),(pointer:coarse){
-  #help{display:none}#touch{display:block}
-  #shop{left:10px;right:10px;bottom:10px;width:auto;padding:9px;max-height:46vh;overflow:auto}
-  #shop.folded #shopBody{display:none}
-  #shopToggle{display:inline-block}
-  .up{margin:4px 0;padding:5px 7px}
-  .up .ds{display:none}
-  #joystick,#aimPad{bottom:200px}
-  #placeBtn{display:inline-block}
-  #place{bottom:auto;top:26%}
+  #help{display:none}#touch{display:block}#barName{display:none}
+  .tile{width:44px;height:44px}
+  .tile .ti svg{width:22px;height:22px}
+  #tiles{gap:4px;padding:6px}
+  #bar{bottom:8px}
+  #joystick,#aimPad{bottom:150px}
+  #purse{padding:5px 13px 5px 6px}#coinIco{width:29px;height:29px;font-size:15px}
+  #coinAmt{font-size:19px;min-width:44px}#hpWrap{width:170px;height:18px}
 }
 </style>
 
@@ -203,7 +190,7 @@ text-shadow:0 4px 0 #6b3a10,0 10px 24px #000}
 <div id="overlay">
   <div id="card">
     <h1>🤠 КОВБОЙ</h1>
-    <div class="sub">Дикий Захід · 10 хвиль</div>
+    <div class="sub">Дикий Захід · 20 хвиль</div>
     <div class="hr"></div>
     <p>Ти — шериф у білому капелюсі. Бандити в чорних банданах сунуть на містечко з усіх боків.</p>
     <p>Збирай золото, купуй нову зброю й став турелі, щоб вони стріляли замість тебе.</p>
@@ -231,7 +218,10 @@ document.body.appendChild(renderer.domElement);
 
 /* ---- ІЗОМЕТРИЧНА КАМЕРА (ортографічна) ---- */
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 420);
-let camAngle = Math.PI/4;           /* обертається на Q/E */
+/* Кут камери сталий. Крутити його було зайвим: гравець губився, де «вперед»,
+   бо WASD мусив щоразу переосмислюватись. Тепер напрямки назавжди ті самі. */
+const camAngle = Math.PI/4;
+const CAM_COS = Math.cos(camAngle), CAM_SIN = Math.sin(camAngle);
 let viewSize = 32;                  /* висота кадру у світових одиницях */
 const CAM_DIST = 120, CAM_ELEV = 0.86;
 function updateCamProjection(){
@@ -952,7 +942,7 @@ const WEAPONS = {
 const WKEYS = Object.keys(WEAPONS);
 
 /* ===================== СТАН ===================== */
-const MAXW = 10, LVLMAX = 5, TURRET_MAX = 6;
+const MAXW = 20, LVLMAX = 5, TURRET_MAX = 6;
 let coins=0, wave=1, kills=0, health=100, maxHealth=100;
 let rate=0, damage=0, size=0, heals=0, turpow=0;
 let bandits=[], bullets=[], drops=[], turrets=[];
@@ -1063,7 +1053,7 @@ function pickGun(k){
   if(!owned[k]) return;
   gun = k;
   for(const n in gunModels) gunModels[n].visible = (n === k);
-  document.getElementById('sGun').textContent = WEAPONS[k].name;
+  barName.textContent = WEAPONS[k].name;
   updateShop();
 }
 addEventListener('keydown', e=>{
@@ -1134,87 +1124,87 @@ addEventListener('resize', ()=>{
 /* ===================== КРАМНИЦЯ ===================== */
 const lvl = () => ({rate, damage, size, heal:heals, turpow});
 const price = k => k === 'heal' ? costs.heal : costs[k]*(lvl()[k]+1);
+const REPAIR_COST = 40;
 
-/* рядки зі зброєю будуються один раз із таблиці WEAPONS */
-{
-  const page = document.getElementById('pageW');
-  for(const k of WKEYS){
-    const w = WEAPONS[k];
-    const row = document.createElement('div');
-    row.className = 'up'; row.id = 'row_'+k;
-    row.innerHTML = `<div class="ico">${w.ico}</div>
-      <div class="mid"><div class="nm">${w.name}</div><div class="ds">${w.ds}</div></div>
-      <button id="gun_${k}">—</button>`;
-    page.appendChild(row);
-  }
-  for(const k of WKEYS)
-    document.getElementById('gun_'+k).addEventListener('click', ()=>{
-      audio();
-      if(owned[k]){ pickGun(k); return; }
-      const c = WEAPONS[k].cost;
-      if(coins < c) return;
-      coins -= c; owned[k] = true; blast('coin');
-      centerMsg(WEAPONS[k].name.toUpperCase() + ' — ТВІЙ!', 1200);
-      pickGun(k);
-    });
-  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', ()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
-    document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
-    t.classList.add('on');
-    document.getElementById('page'+t.dataset.t.toUpperCase()).classList.add('on');
-  }));
-  document.getElementById('shopToggle').addEventListener('click', ()=>{
-    const s = document.getElementById('shop');
-    s.classList.toggle('folded');
-    document.getElementById('shopToggle').textContent = s.classList.contains('folded') ? '▴' : '▾';
-  });
+/* Іконки плиток. Емодзі були надто неоднозначні (⚙️ як гатлінг, 🗼 як турель),
+   тож кожна намальована вручну: силует, який видно з першого погляду.
+   fill:currentColor — на активній золотій плитці іконка сама стає темною. */
+const ICONS = {
+  revolver:'<svg viewBox="0 0 24 24"><rect x="11" y="8.4" width="11" height="3.2" rx="1"/>'
+    +'<circle cx="8.8" cy="10.4" r="3.6"/><path d="M5.8 12.8h6.4l-2.2 7.8H3.6z"/>'
+    +'<rect x="8.2" y="12.2" width="4.4" height="1.8" rx=".7"/></svg>',
+  shotgun:'<svg viewBox="0 0 24 24"><rect x="8.6" y="4.6" width="14.4" height="2.4" rx=".9"/>'
+    +'<rect x="8.6" y="8.4" width="14.4" height="2.4" rx=".9"/>'
+    +'<path d="M8.6 4.4v9.8L2.4 19 .6 14.6z"/>'
+    +'<circle cx="14.4" cy="18.6" r="2.3"/><circle cx="19.8" cy="17.4" r="2.3"/></svg>',
+  rifle:'<svg viewBox="0 0 24 24"><rect x="6.4" y="9.4" width="17" height="2.1" rx=".8"/>'
+    +'<rect x="6.4" y="11.9" width="8.2" height="1.8" rx=".6"/>'
+    +'<path d="M6.4 9.2v6.8L.8 20.6l-.8-3.4z"/>'
+    +'<rect x="9.4" y="4.4" width="9.6" height="3.2" rx="1.3"/>'
+    +'<rect x="10.9" y="7.4" width="1.7" height="2.2"/>'
+    +'<rect x="15.8" y="7.4" width="1.7" height="2.2"/></svg>',
+  gatling:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3" fill="none"'
+    +' stroke="currentColor" stroke-width="2.3"/><circle cx="12" cy="12" r="2.5"/>'
+    +'<circle cx="18" cy="12" r="1.9"/><circle cx="15" cy="17.2" r="1.9"/>'
+    +'<circle cx="9" cy="17.2" r="1.9"/><circle cx="6" cy="12" r="1.9"/>'
+    +'<circle cx="9" cy="6.8" r="1.9"/><circle cx="15" cy="6.8" r="1.9"/></svg>',
+  dynamite:'<svg viewBox="0 0 24 24"><g transform="rotate(-20 12 15)">'
+    +'<rect x="4.6" y="9.4" width="4.4" height="11.6" rx="1.4"/>'
+    +'<rect x="9.8" y="9.4" width="4.4" height="11.6" rx="1.4"/>'
+    +'<rect x="15" y="9.4" width="4.4" height="11.6" rx="1.4"/>'
+    +'<rect x="3.6" y="13.4" width="16.8" height="2.6"/></g>'
+    +'<path d="M11.2 8.6c.6-3.8 5.8-2.2 6.2-5.6" fill="none" stroke="currentColor" stroke-width="1.7"/>'
+    +'<circle cx="17.8" cy="2.4" r="2"/></svg>',
+  rate:'<svg viewBox="0 0 24 24"><path d="M13.8 1.2 4 13.6h6.2L9 22.8 20 9.9h-6.9z"/></svg>',
+  damage:'<svg viewBox="0 0 24 24"><path d="M1.6 8.2h6.2l5 3.8-5 3.8H1.6z"/>'
+    +'<path d="M15.6 12h6.2M15.2 8.4l5-2.9M15.2 15.6l5 2.9" fill="none" stroke="currentColor"'
+    +' stroke-width="1.9" stroke-linecap="round"/></svg>',
+  size:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/>'
+    +'<circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.7"'
+    +' stroke-dasharray="3 2.8"/></svg>',
+  heal:'<svg viewBox="0 0 24 24"><path d="M9.3 2h5.4v7.3H22v5.4h-7.3V22H9.3v-7.3H2V9.3h7.3z"/></svg>',
+  turret:'<svg viewBox="0 0 24 24"><rect x="5.6" y="4.8" width="7.8" height="5.4" rx="1.6"/>'
+    +'<rect x="12.8" y="6.2" width="9.2" height="2.5" rx="1"/>'
+    +'<path d="M8.3 10.2h2.5l5.3 10h-3.1l-3.5-6.5-3.5 6.5H2.9z"/></svg>',
+  repair:'<svg viewBox="0 0 24 24"><path d="M21.4 18.6l-8.2-8.2a6 6 0 0 1-7.9-7.6l3.8 3.8'
+    +' 2.9-2.9-3.8-3.8a6 6 0 0 1 7.6 7.9l8.2 8.2z"/></svg>',
+  turpow:'<svg viewBox="0 0 24 24"><rect x="2.2" y="7.6" width="6.6" height="4.6" rx="1.4"/>'
+    +'<rect x="8.3" y="8.8" width="7" height="2.2" rx=".9"/>'
+    +'<path d="M4.3 12.2h2.3l4.1 8.6H7.9l-2.4-4.6-2.4 4.6H.4z"/>'
+    +'<path d="M18.6 1.8 23.4 9h-9.6z"/><rect x="16.6" y="9.8" width="4" height="2.6" rx=".9"/></svg>'
+};
+
+/* Крамниця — один ряд плиток унизу екрана: зброя, потім покращення, потім турелі.
+   Описані вони тут, а DOM будується зі списку, тож нова плитка — це новий рядок. */
+const TILES = [
+  ...WKEYS.map((k,i)=>({kind:'gun', key:k, ico:k, hot:String(i+1),
+    name:WEAPONS[k].name, ds:WEAPONS[k].ds})),
+  {sep:true},
+  {kind:'up', key:'rate',   ico:'rate',   name:'Швидкість стрільби', ds:'пауза коротша на 11 %'},
+  {kind:'up', key:'damage', ico:'damage', name:'Сила кулі',          ds:'+1 шкоди'},
+  {kind:'up', key:'size',   ico:'size',   name:'Розмір кулі',        ds:'легше влучати'},
+  {kind:'up', key:'heal',   ico:'heal',   name:'Аптечка',            ds:'+40 здоров\'я'},
+  {sep:true},
+  {kind:'turret', ico:'turret', name:'Турель',  ds:'сама стріляє по бандитах'},
+  {kind:'repair', ico:'repair', name:'Ремонт',  ds:'повертає турелям здоров\'я'},
+  {kind:'up', key:'turpow', ico:'turpow', name:'Сила турелей',       ds:'+1 шкоди кожній турелі'}
+];
+
+function buyGun(k){
+  const c = WEAPONS[k].cost;
+  if(owned[k] || coins < c) return;
+  coins -= c; owned[k] = true; blast('coin');
+  centerMsg(WEAPONS[k].name.toUpperCase() + ' — ТВІЙ!', 1200);
+  pickGun(k);
 }
-
-let shopSig = '';
-function updateShop(force){
-  /* викликається щокадру — але DOM чіпаємо лише коли щось справді змінилось */
-  const sig = [coins, gun, rate, damage, size, heals, turpow, turrets.length, placing,
-    Math.round(health), turrets.filter(t=>t.hp < t.maxhp).length,
-    WKEYS.filter(k=>owned[k]).join()].join('|');
-  if(sig === shopSig && !force) return;
-  shopSig = sig;
-  document.getElementById('shopCoins').textContent = coins + ' 🪙';
-  for(const k of ['rate','damage','size','heal','turpow']){
-    const level = lvl()[k], maxed = k !== 'heal' && level >= LVLMAX;
-    const pips = document.getElementById(k+'Pips');
-    if(pips){
-      if(pips.children.length !== LVLMAX){
-        pips.innerHTML = '';
-        for(let i=0;i<LVLMAX;i++)
-          pips.appendChild(Object.assign(document.createElement('div'), {className:'pip'}));
-      }
-      [...pips.children].forEach((p,i)=>p.className = 'pip'+(i<Math.min(level,LVLMAX)?' on':''));
-    }
-    const btn = document.getElementById(k+'Btn');
-    btn.textContent = maxed ? 'МАКС' : price(k)+' 🪙';
-    btn.disabled = maxed || coins < price(k) || (k === 'heal' && health >= maxHealth);
+function repairTurrets(){
+  if(coins < REPAIR_COST || !turrets.some(t=>t.hp < t.maxhp)) return;
+  coins -= REPAIR_COST;
+  for(const t of turrets){
+    t.hp = t.maxhp;
+    puff(t.g.position.x, 1.2, t.g.position.z, 0x7fe06a, 8, 1.8, .14);
   }
-  for(const k of WKEYS){
-    const btn = document.getElementById('gun_'+k), row = document.getElementById('row_'+k);
-    if(owned[k]){
-      btn.textContent = gun === k ? 'В РУЦІ' : 'ВЗЯТИ';
-      btn.disabled = gun === k;
-      btn.className = gun === k ? 'sel' : '';
-      row.classList.toggle('active', gun === k);
-    } else {
-      btn.textContent = WEAPONS[k].cost + ' 🪙';
-      btn.disabled = coins < WEAPONS[k].cost;
-      btn.className = ''; row.classList.remove('active');
-    }
-  }
-  const tb = document.getElementById('turretBtn');
-  const full = turrets.length >= TURRET_MAX;
-  tb.textContent = full ? 'МАКС' : turretCost() + ' 🪙';
-  tb.disabled = full || coins < turretCost() || placing;
-  const rb = document.getElementById('repairBtn');
-  const hurt = turrets.some(t=>t.hp < t.maxhp);
-  rb.textContent = '40 🪙';
-  rb.disabled = !hurt || coins < 40;
+  blast('build'); updateShop();
 }
 function buy(k){
   if(k !== 'heal' && lvl()[k] >= LVLMAX) return;
@@ -1232,21 +1222,86 @@ function buy(k){
   if(k === 'turpow') turpow++;
   blast('coin'); updateShop();
 }
-['rate','damage','size','heal','turpow'].forEach(k =>
-  document.getElementById(k+'Btn').addEventListener('click', ()=>{ audio(); buy(k); }));
-document.getElementById('turretBtn').addEventListener('click', ()=>{ audio(); startPlacing(); });
+
+const barName = document.getElementById('barName');
+{
+  const host = document.getElementById('tiles');
+  for(const t of TILES){
+    if(t.sep){ host.appendChild(Object.assign(document.createElement('div'),
+      {className:'sep'})); continue; }
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.innerHTML = (t.hot ? `<span class="key">${t.hot}</span>` : '')
+      + `<span class="ti">${ICONS[t.ico]}</span><span class="tp"></span>`
+      + (t.kind === 'up' && t.key !== 'heal' ? '<span class="pips"></span>' : '');
+    b.title = t.name + ' — ' + t.ds;
+    b.addEventListener('mouseenter', ()=>barName.textContent = t.name + ' · ' + t.ds);
+    b.addEventListener('mouseleave', ()=>barName.textContent = WEAPONS[gun].name);
+    b.addEventListener('click', ()=>{
+      audio();
+      if(t.kind === 'gun') owned[t.key] ? pickGun(t.key) : buyGun(t.key);
+      else if(t.kind === 'up') buy(t.key);
+      else if(t.kind === 'turret') startPlacing();
+      else if(t.kind === 'repair') repairTurrets();
+    });
+    t.el = b; t.tp = b.querySelector('.tp'); t.pipsEl = b.querySelector('.pips');
+    host.appendChild(b);
+  }
+}
 document.getElementById('placeBtn').addEventListener('click', ()=>{ audio(); confirmPlace(); });
 document.getElementById('placeCancel').addEventListener('click', ()=>stopPlacing());
-document.getElementById('repairBtn').addEventListener('click', ()=>{
-  audio();
-  if(coins < 40 || !turrets.some(t=>t.hp < t.maxhp)) return;
-  coins -= 40;
-  for(const t of turrets){
-    t.hp = t.maxhp;
-    puff(t.g.position.x, 1.2, t.g.position.z, 0x7fe06a, 8, 1.8, .14);
+
+let shopSig = '', prevCoins = 0;
+function updateShop(force){
+  /* викликається щокадру — але DOM чіпаємо лише коли щось справді змінилось */
+  const sig = [coins, gun, rate, damage, size, heals, turpow, turrets.length, placing,
+    Math.round(health), turrets.filter(t=>t.hp < t.maxhp).length,
+    WKEYS.filter(k=>owned[k]).join()].join('|');
+  if(sig === shopSig && !force) return;
+  shopSig = sig;
+
+  const amt = document.getElementById('coinAmt');
+  amt.textContent = coins;
+  if(coins !== prevCoins){
+    prevCoins = coins;
+    amt.classList.remove('bump'); void amt.offsetWidth; amt.classList.add('bump');
   }
-  blast('build'); updateShop();
-});
+
+  for(const t of TILES){
+    if(t.sep) continue;
+    let txt = '', dis = false, on = false, own = false;
+    if(t.kind === 'gun'){
+      own = !!owned[t.key]; on = gun === t.key;
+      if(own){ dis = on; }
+      else { txt = WEAPONS[t.key].cost; dis = coins < WEAPONS[t.key].cost; }
+    } else if(t.kind === 'up'){
+      const level = lvl()[t.key], maxed = t.key !== 'heal' && level >= LVLMAX;
+      txt = maxed ? 'МАКС' : price(t.key);
+      dis = maxed || coins < price(t.key) || (t.key === 'heal' && health >= maxHealth);
+      if(t.pipsEl){
+        if(t.pipsEl.children.length !== LVLMAX){
+          t.pipsEl.innerHTML = '';
+          for(let i=0;i<LVLMAX;i++)
+            t.pipsEl.appendChild(Object.assign(document.createElement('div'),
+              {className:'pip'}));
+        }
+        [...t.pipsEl.children].forEach((p,i)=>
+          p.className = 'pip' + (i < Math.min(level, LVLMAX) ? ' on' : ''));
+      }
+    } else if(t.kind === 'turret'){
+      const full = turrets.length >= TURRET_MAX;
+      txt = full ? 'МАКС' : turretCost();
+      dis = full || coins < turretCost() || placing;
+      on = placing;
+    } else if(t.kind === 'repair'){
+      txt = REPAIR_COST;
+      dis = coins < REPAIR_COST || !turrets.some(x=>x.hp < x.maxhp);
+    }
+    t.tp.textContent = txt;
+    t.el.disabled = dis;
+    t.el.className = 'tile' + (on ? ' on' : own ? ' own' : '');
+  }
+}
 
 /* ===================== БАНДИТИ =====================
    Темні, згорблені, у чорних банданах — повна протилежність шерифу. */
@@ -1291,8 +1346,8 @@ function makeBandit(boss=false){
   addCyl(.1,.09,.5,8,shirt,-.34,1.42,.2,g).rotation.x = Math.PI/2.4;
   addBlob(g, .5);
 
-  const hp = boss ? 26 + wave*4 : 2 + Math.floor(wave*.75);
-  g.userData = {hp, maxhp:hp, speed: boss ? 1.0 : 1.15 + wave*.08, scale0:s,
+  const hp = boss ? 26 + wave*4 : 2 + Math.floor(wave*.6);
+  g.userData = {hp, maxhp:hp, speed: boss ? 1.0 : 1.15 + wave*.055, scale0:s,
     legs, phase: Math.random()*6.3, flash:0, boss, dying:0, radius: boss?1.5:.95,
     flashMats:[shirt, skin], target:null,
     bar: makeBar(boss ? 2.4 : 1.25, boss ? .22 : .15)};
@@ -1306,10 +1361,12 @@ function centerMsg(text, ms=1700){
   centerMsg.t = setTimeout(()=>el.classList.remove('show'), ms);
 }
 function spawnWave(){
-  const count = 4 + wave*2;
+  /* 20 хвиль — тож ріст пологіший, ніж був на 10, інакше кінець нереальний */
+  const count = Math.min(34, Math.round(4 + wave*1.7));
   for(let i=0;i<count;i++) makeBandit();
-  if(wave === 5 || wave === 10) makeBandit(true);
-  centerMsg(wave === 10 ? 'ОСТАННЯ ХВИЛЯ!' : 'ХВИЛЯ ' + wave);
+  if(wave % 5 === 0) makeBandit(true);
+  if(wave === MAXW) makeBandit(true);          /* фінал — два боси */
+  centerMsg(wave === MAXW ? 'ОСТАННЯ ХВИЛЯ!' : 'ХВИЛЯ ' + wave);
   blast('wave');
 }
 
@@ -1409,7 +1466,7 @@ function endGame(win){
     <h1>${win ? 'ПЕРЕМОГА! 🤠' : 'ГРУ ЗАВЕРШЕНО'}</h1>
     <div class="sub">${win ? 'Містечко врятоване' : 'Бандити захопили містечко'}</div>
     <div class="hr"></div>
-    <p>${win ? 'Ти очистив Дикий Захід від усіх десяти хвиль. Шериф би пишався.'
+    <p>${win ? 'Ти очистив Дикий Захід від усіх двадцяти хвиль. Шериф би пишався.'
              : 'Цього разу їх було забагато. Спробуй купити кращу зброю або більше турелей.'}</p>
     <div class="score">
       Знищено бандитів: <b class="gold">${kills}</b><br>
@@ -1446,12 +1503,9 @@ const upV = new THREE.Vector3(0,1.5,0);
 let walkPhase = 0, dustTimer = 0;
 
 function update(dt){
-  /* поворот камери працює й у меню */
-  if(keys.KeyQ) camAngle -= dt*1.4;
-  if(keys.KeyE) camAngle += dt*1.4;
   if(!started) return;
 
-  /* --- рух у площині екрана (враховує поворот камери) --- */
+  /* --- рух у площині екрана: W завжди «вгору по екрану» --- */
   let ix = joy.x, iz = joy.y;
   if(keys.KeyW || keys.ArrowUp)    iz -= 1;
   if(keys.KeyS || keys.ArrowDown)  iz += 1;
@@ -1459,8 +1513,8 @@ function update(dt){
   if(keys.KeyD || keys.ArrowRight) ix += 1;
   const ilen = Math.hypot(ix, iz);
   if(ilen > .02){
-    const ca = Math.cos(camAngle), sa = Math.sin(camAngle);
-    const mx = ix*ca - iz*sa, mz = ix*sa + iz*ca;
+    /* екранні осі у світові: вгору по екрану — це (-1,-1)/√2 при камері під π/4 */
+    const mx = ix*CAM_COS + iz*CAM_SIN, mz = -ix*CAM_SIN + iz*CAM_COS;
     const sp = 9.5 * Math.min(1, ilen) / Math.hypot(mx, mz);
     player.position.x += mx * sp * dt;
     player.position.z += mz * sp * dt;
@@ -1480,8 +1534,7 @@ function update(dt){
   /* --- приціл: правий джойстик має пріоритет над мишею --- */
   let aiming = false;
   if(aimJoy.active && aimJoy.len > .2){
-    const ca = Math.cos(camAngle), sa = Math.sin(camAngle);
-    const ax = aimJoy.x*ca - aimJoy.y*sa, az = aimJoy.x*sa + aimJoy.y*ca;
+    const ax = aimJoy.x*CAM_COS + aimJoy.y*CAM_SIN, az = -aimJoy.x*CAM_SIN + aimJoy.y*CAM_COS;
     player.rotation.y = Math.atan2(ax, az);
     aiming = true;
   } else {
@@ -1650,7 +1703,7 @@ function update(dt){
       puff(tur.g.position.x + (Math.random()-.5), 1.1, tur.g.position.z + (Math.random()-.5),
         0xd0b48a, 1, 1.2, .08);
     } else {
-      health -= (u.boss ? 16 : Math.max(4, wave*1.1)) * dt;
+      health -= (u.boss ? 16 : Math.max(4, wave*.9)) * dt;
       hurtFlash = .4;
       shake = Math.min(.18, shake + dt*1.4);
     }
@@ -1694,12 +1747,12 @@ function update(dt){
 
   /* --- HUD --- */
   document.getElementById('sWave').textContent = wave + ' / ' + MAXW;
-  document.getElementById('sCoins').textContent = coins;
   document.getElementById('sBandits').textContent = bandits.filter(b=>!b.userData.dying).length;
   const hp = Math.max(0, health/maxHealth);
   const bar = document.getElementById('hpBar');
   bar.style.width = (hp*100)+'%';
   bar.className = hp < .3 ? 'low' : hp < .6 ? 'mid' : '';
+  document.getElementById('hpTxt').textContent = Math.max(0, Math.ceil(health)) + ' / ' + maxHealth;
   if(hurtFlash > 0) hurtFlash -= dt;
   document.getElementById('vignette').style.opacity =
     (hurtFlash > 0 ? .85 : (hp < .3 ? .35 + Math.sin(performance.now()/260)*.12 : 0)).toFixed(2);
@@ -1732,9 +1785,9 @@ function loop(now){
   focus.lerp(player.position, 1 - Math.pow(.0015, dt));
   camTarget.set(focus.x, 1.0, focus.z);
   camPos.set(
-    focus.x + Math.sin(camAngle)*CAM_DIST*0.577,
+    focus.x + CAM_SIN*CAM_DIST*0.577,
     CAM_DIST*CAM_ELEV*0.577,
-    focus.z + Math.cos(camAngle)*CAM_DIST*0.577
+    focus.z + CAM_COS*CAM_DIST*0.577
   );
   camera.position.copy(camPos);
   if(shake > 0){
