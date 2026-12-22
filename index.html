@@ -1,631 +1,1772 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ковбой — Дикий Захід</title>
+<meta name="claude:search" content="Ізометрична тривимірна аркадна гра-шутер про шерифа Дикого Заходу, який захищає містечко від десяти хвиль бандитів у чорних банданах. У крамниці купуються п'ять видів зброї — револьвер, дробовик, вінчестер, гатлінг і динаміт — а також автоматичні турелі, які гравець розставляє по арені. Виглядає як стилізований низькополігональний пустельний ландшафт із дюнами, скелями-месами, кактусами, салуном, ґрунтовою дорогою та перекотиполем.">
 <style>
-*{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#17120e;color:white;font-family:Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0906;color:#f7e9d2;
+font-family:"Trebuchet MS",Verdana,sans-serif;user-select:none}
 canvas{display:block;width:100vw;height:100vh}
-#hud{position:fixed;top:12px;left:12px;display:flex;justify-content:space-between;right:12px;pointer-events:none}
-.panel{background:#21180edb;border:1px solid #d6a64c;border-radius:12px;padding:12px;line-height:1.6}
-#help{font-size:13px}
-#shop{position:fixed;right:12px;bottom:12px;width:290px;background:#21180ef2;border:1px solid #d6a64c;border-radius:14px;padding:12px}
-#shop h3{margin:0 0 8px;color:#ffd477}
-.upgrade{display:flex;justify-content:space-between;align-items:center;background:#3a2818;padding:8px;margin:6px 0;border-radius:8px}
-.upgrade small{display:block;color:#d9c4a0}
-button{border:0;border-radius:8px;padding:9px;background:#e6a93c;color:#241609;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.4}
-#overlay{position:fixed;inset:0;background:#100b08dd;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-#card{max-width:500px;background:#291b10;border:2px solid #d6a64c;border-radius:18px;padding:28px}
-#card h1{color:#ffd477}
-#centerMsg{position:fixed;top:20%;left:50%;transform:translateX(-50%);font-size:36px;font-weight:bold;pointer-events:none;text-shadow:0 3px 8px black}
-#joystick{position:fixed;left:22px;bottom:24px;width:142px;height:142px;border-radius:50%;border:3px solid #f1c36a;background:#24180b99;touch-action:none;display:none}
-#stick{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#d69b45;border:2px solid #ffe1a0;pointer-events:none}
-#fireBtn{position:fixed;right:24px;bottom:42px;width:82px;height:82px;border-radius:50%;background:#b94b28;color:white;border:3px solid #ffe1a0;display:none;touch-action:none}
-@media(max-width:800px),(pointer:coarse){
-#help{display:none}
-#joystick,#fireBtn{display:block}
-#shop{left:10px;right:10px;bottom:10px;width:auto}
-.upgrade{padding:5px;margin:4px 0}
-}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<div id="hud">
-<div class="panel" id="stats">Хвиля: 1 / 10<br>Монети: 0<br>Бандити: 0<br>Здоров'я: 100</div>
-<div class="panel" id="help">Джойстик — рух<br>Миша — напрямок<br>ЛКМ — стріляти</div>
-</div>
+<style>
+.panel{background:linear-gradient(180deg,#352413f2,#1e1409f2);border:1px solid #c89a4e;
+box-shadow:0 6px 20px #000a,inset 0 1px 0 #ffd99a44;border-radius:14px;padding:12px 14px}
+.gold{color:#ffd37a;text-shadow:0 2px 4px #000}
+</style>
 
+<style>
+#hud{position:fixed;top:0;left:0;right:0;padding:14px;display:flex;
+justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;z-index:5}
+#stats{min-width:206px;font-size:14px;line-height:1.5}
+#stats .row{display:flex;justify-content:space-between;gap:14px}
+#hpWrap{margin-top:9px;height:12px;border-radius:7px;background:#120b06;
+border:1px solid #6b4a22;overflow:hidden}
+#hpBar{height:100%;width:100%;border-radius:6px;
+background:linear-gradient(90deg,#4caf50,#9ad14f);transition:width .18s linear}
+#hpBar.mid{background:linear-gradient(90deg,#e0a327,#f3d14b)}
+#hpBar.low{background:linear-gradient(90deg,#c0392b,#e4663f)}
+#help{font-size:12.5px;line-height:1.7;opacity:.92;text-align:right}
+#help kbd{background:#5a3d1d;border:1px solid #c89a4e;border-radius:5px;padding:1px 6px;font-size:11px}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .25s;
+background:radial-gradient(ellipse at center,#0000 42%,#8b1a0eaa 100%)}
+#centerMsg{position:fixed;top:16%;left:50%;transform:translateX(-50%);
+font-size:clamp(26px,6vw,52px);font-weight:900;letter-spacing:3px;z-index:6;pointer-events:none;
+color:#ffd37a;text-shadow:0 4px 0 #6b3a10,0 10px 26px #000;opacity:0;
+transition:opacity .4s,transform .4s;white-space:nowrap}
+#centerMsg.show{opacity:1;transform:translateX(-50%) scale(1.06)}
+</style>
+
+<div id="hud">
+  <div class="panel" id="stats">
+    <div class="row"><span>Хвиля</span><b class="gold" id="sWave">1 / 10</b></div>
+    <div class="row"><span>Монети</span><b class="gold" id="sCoins">0</b></div>
+    <div class="row"><span>Бандити</span><b id="sBandits">0</b></div>
+    <div class="row"><span>Зброя</span><b class="gold" id="sGun">Револьвер</b></div>
+    <div id="hpWrap"><div id="hpBar"></div></div>
+  </div>
+  <div class="panel" id="help">
+    <kbd>WASD</kbd> / джойстик — рух<br>Миша — приціл<br>
+    <kbd>ЛКМ</kbd> / <kbd>Пробіл</kbd> — вогонь<br>
+    <kbd>1</kbd>…<kbd>5</kbd> — зброя<br>
+    <kbd>Q</kbd> <kbd>E</kbd> — поворот камери
+  </div>
+</div>
+<div id="vignette"></div>
 <div id="centerMsg"></div>
 
+<style>
+#shop{position:fixed;right:14px;bottom:14px;width:300px;z-index:5;
+background:linear-gradient(180deg,#352413f5,#1b1208f7);border:1px solid #c89a4e;
+border-radius:16px;padding:12px;box-shadow:0 10px 30px #000b,inset 0 1px 0 #ffd99a44}
+#shop h3{margin:0 0 9px;font-size:15px;letter-spacing:1px;color:#ffd37a;
+text-shadow:0 2px 3px #000;display:flex;justify-content:space-between;align-items:center}
+#shopToggle{background:none;box-shadow:none;color:#ffd37a;font-size:17px;padding:0 4px;display:none}
+#tabs{display:flex;gap:5px;margin-bottom:7px}
+.tab{flex:1;padding:6px 2px;font-size:11.5px;letter-spacing:.5px;
+background:linear-gradient(180deg,#6a4820,#4a3014);color:#f0dcb8;box-shadow:0 2px 0 #2d1d0c}
+.tab.on{background:linear-gradient(180deg,#ffd579,#e09a2c);color:#2a1707;box-shadow:0 2px 0 #8a5713}
+.page{display:none}.page.on{display:block}
+.up{display:flex;align-items:center;gap:9px;background:#00000040;border:1px solid #6b4a2288;
+border-radius:10px;padding:7px 8px;margin:6px 0}
+.up.active{border-color:#ffd37a;background:#ffd37a1c;box-shadow:inset 0 0 12px #ffb84722}
+.up .ico{font-size:19px;width:24px;text-align:center}
+.up .mid{flex:1;min-width:0}
+.up .nm{font-size:12.5px;font-weight:700}
+.up .ds{font-size:10.5px;opacity:.7;margin-top:2px;line-height:1.3}
+.pips{display:flex;gap:3px;margin-top:4px}
+.pip{width:15px;height:5px;border-radius:3px;background:#4b3317}
+.pip.on{background:linear-gradient(90deg,#ffcf6a,#f0a02a);box-shadow:0 0 6px #f0a02a99}
+button{font-family:inherit;border:0;cursor:pointer;font-weight:700;border-radius:9px;color:#2a1707;
+background:linear-gradient(180deg,#ffd579,#e09a2c);box-shadow:0 3px 0 #8a5713,0 4px 10px #0007;
+transition:transform .08s,filter .15s}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #8a5713}
+button:disabled{filter:grayscale(.75) brightness(.7);cursor:default;box-shadow:0 3px 0 #3b2a14}
+.up button{padding:7px 9px;font-size:12px;white-space:nowrap;min-width:62px}
+.up button.sel{background:linear-gradient(180deg,#9fe07a,#4f9b32);box-shadow:0 3px 0 #2d6318}
+#place{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:7;display:none;
+text-align:center;pointer-events:none}
+#place .hint{background:#1d1207e8;border:1px solid #c89a4e;border-radius:12px;
+padding:8px 16px;font-size:13px;color:#ffd37a}
+#placeBtn{display:none;margin-top:8px;padding:12px 24px;font-size:15px;pointer-events:auto}
+#placeCancel{margin-top:8px;margin-left:8px;padding:12px 18px;font-size:15px;pointer-events:auto;
+background:linear-gradient(180deg,#d98b7a,#a4412c);color:#2a0d07;box-shadow:0 3px 0 #5e2013}
+</style>
+
 <div id="shop">
-<h3>🤠 Крамниця</h3>
-<div class="upgrade">
-<div><b>Швидкість стрільби</b><small id="rateInfo">Рівень 0</small></div>
-<button id="rateBtn">25 🪙</button>
-</div>
-<div class="upgrade">
-<div><b>Сила кулі</b><small id="damageInfo">Рівень 0</small></div>
-<button id="damageBtn">30 🪙</button>
-</div>
-<div class="upgrade">
-<div><b>Розмір кулі</b><small id="sizeInfo">Рівень 0</small></div>
-<button id="sizeBtn">20 🪙</button>
-</div>
+  <h3><span>🤠 КРАМНИЦЯ</span><span><span class="gold" id="shopCoins">0 🪙</span>
+    <button id="shopToggle">▾</button></span></h3>
+  <div id="shopBody">
+    <div id="tabs">
+      <button class="tab on" data-t="w">ЗБРОЯ</button>
+      <button class="tab" data-t="u">ПОКРАЩЕННЯ</button>
+      <button class="tab" data-t="t">ТУРЕЛІ</button>
+    </div>
+
+    <div class="page on" id="pageW"></div>
+
+    <div class="page" id="pageU">
+      <div class="up"><div class="ico">⚡</div>
+        <div class="mid"><div class="nm">Швидкість стрільби</div><div class="pips" id="ratePips"></div></div>
+        <button id="rateBtn">25 🪙</button></div>
+      <div class="up"><div class="ico">💥</div>
+        <div class="mid"><div class="nm">Сила кулі</div><div class="pips" id="damagePips"></div></div>
+        <button id="damageBtn">30 🪙</button></div>
+      <div class="up"><div class="ico">🎯</div>
+        <div class="mid"><div class="nm">Розмір кулі</div><div class="pips" id="sizePips"></div></div>
+        <button id="sizeBtn">20 🪙</button></div>
+      <div class="up"><div class="ico">❤️</div>
+        <div class="mid"><div class="nm">Аптечка (+40)</div><div class="pips" id="healPips"></div></div>
+        <button id="healBtn">35 🪙</button></div>
+    </div>
+
+    <div class="page" id="pageT">
+      <div class="up"><div class="ico">🗼</div>
+        <div class="mid"><div class="nm">Турель</div>
+          <div class="ds">Сама стріляє по бандитах. Постав її там, де вони сунуть.</div></div>
+        <button id="turretBtn">90 🪙</button></div>
+      <div class="up"><div class="ico">🔧</div>
+        <div class="mid"><div class="nm">Полагодити всі</div>
+          <div class="ds">Повертає турелям повне здоров'я.</div></div>
+        <button id="repairBtn">40 🪙</button></div>
+      <div class="up"><div class="ico">🎖️</div>
+        <div class="mid"><div class="nm">Сила турелей</div><div class="pips" id="turpowPips"></div></div>
+        <button id="turpowBtn">60 🪙</button></div>
+    </div>
+  </div>
 </div>
 
-<div id="joystick"><div id="stick"></div></div>
-<button id="fireBtn">ВОГОНЬ</button>
+<div id="place">
+  <div class="hint" id="placeHint">Обери місце для турелі</div>
+  <button id="placeBtn">ПОСТАВИТИ ТУТ</button>
+  <button id="placeCancel">СКАСУВАТИ</button>
+</div>
+
+<style>
+#touch{display:none}
+#joystick{position:fixed;left:20px;bottom:22px;width:140px;height:140px;border-radius:50%;
+border:3px solid #e8b964;background:radial-gradient(circle,#2a1b0db3,#17100799);
+box-shadow:0 8px 24px #000a,inset 0 0 30px #0008;touch-action:none;z-index:6}
+#stick{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;
+background:radial-gradient(circle at 35% 30%,#ffd98f,#c3882f);border:2px solid #ffe6b4;
+box-shadow:0 4px 12px #000a;pointer-events:none}
+#aimPad{position:fixed;right:20px;bottom:22px;width:140px;height:140px;border-radius:50%;
+border:3px solid #ffb48a;background:radial-gradient(circle,#3a1208b3,#1b070399);
+box-shadow:0 8px 24px #000a,inset 0 0 30px #0008;touch-action:none;z-index:6}
+#aimStick{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;
+background:radial-gradient(circle at 35% 30%,#ff9b6a,#b03a16);border:2px solid #ffd0b4;
+box-shadow:0 4px 12px #000a;pointer-events:none;
+display:flex;align-items:center;justify-content:center;font-size:22px}
+#aimPad .lbl{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:11px;
+letter-spacing:1px;opacity:.75;pointer-events:none}
+#joystick .lbl{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:11px;
+letter-spacing:1px;opacity:.75;pointer-events:none}
+@media (max-width:860px),(pointer:coarse){
+  #help{display:none}#touch{display:block}
+  #shop{left:10px;right:10px;bottom:10px;width:auto;padding:9px;max-height:46vh;overflow:auto}
+  #shop.folded #shopBody{display:none}
+  #shopToggle{display:inline-block}
+  .up{margin:4px 0;padding:5px 7px}
+  .up .ds{display:none}
+  #joystick,#aimPad{bottom:200px}
+  #placeBtn{display:inline-block}
+  #place{bottom:auto;top:26%}
+}
+</style>
+
+<div id="touch">
+  <div id="joystick"><div id="stick"></div><div class="lbl">РУХ</div></div>
+  <div id="aimPad"><div id="aimStick">🔫</div><div class="lbl">ПРИЦІЛ · ВОГОНЬ</div></div>
+</div>
+
+<style>
+#overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+padding:20px;background:radial-gradient(ellipse at 50% 35%,#3a2a18ee,#0b0704f7)}
+#card{max-width:470px;width:100%;text-align:center;padding:26px 24px 28px;
+background:linear-gradient(180deg,#3b2815,#1d1207);border:2px solid #d6a64c;border-radius:20px;
+box-shadow:0 20px 60px #000c,inset 0 1px 0 #ffd99a55}
+#card h1{margin:0 0 6px;font-size:clamp(28px,7vw,42px);letter-spacing:3px;color:#ffd37a;
+text-shadow:0 4px 0 #6b3a10,0 10px 24px #000}
+#card .sub{opacity:.85;font-size:14px;margin-bottom:16px}
+#card p{font-size:14px;line-height:1.7;margin:10px 0;opacity:.95}
+#card .score{font-size:16px;margin:14px 0}
+#card button{margin-top:16px;padding:13px 30px;font-size:16px;letter-spacing:1px}
+.hr{height:1px;background:linear-gradient(90deg,#0000,#c89a4e,#0000);margin:16px 0}
+</style>
 
 <div id="overlay">
-<div id="card">
-<h1>🤠 КОВБОЙ</h1>
-<p>Захисти містечко від бандитів!</p>
-<p>Пройди 10 хвиль, збирай монети та покращуй свій револьвер.</p>
-<p>Джойстик — рух. Миша — приціл. ЛКМ або кнопка ВОГОНЬ — стріляти.</p>
-<button id="start">ПОЧАТИ ГРУ</button>
-</div>
+  <div id="card">
+    <h1>🤠 КОВБОЙ</h1>
+    <div class="sub">Дикий Захід · 10 хвиль</div>
+    <div class="hr"></div>
+    <p>Ти — шериф у білому капелюсі. Бандити в чорних банданах сунуть на містечко з усіх боків.</p>
+    <p>Збирай золото, купуй нову зброю й став турелі, щоб вони стріляли замість тебе.</p>
+    <p><b class="gold">WASD</b> — рух · <b class="gold">миша</b> — приціл · <b class="gold">ЛКМ</b> — вогонь · <b class="gold">1–5</b> — зброя</p>
+    <button id="start">ПОЧАТИ ГРУ</button>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-
 <script>
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bc4d5);
-scene.fog=new THREE.Fog(0xc9a66b,35,85);
+/* ===================== СЦЕНА ===================== */
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xdeb98d, 118, 225);   /* камера стоїть ~90 од. від гравця — туман лише за горизонтом */
 
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,150);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setSize(innerWidth, innerHeight);
+/* на мобільних і ретіні не женемося за 4К — 1.6 вистачає, а кадр удвічі дешевший */
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+/* без ACES: він вибілює пісок. Лінійний вивід дає соковитіші кольори */
+renderer.toneMapping = THREE.NoToneMapping;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xffe6c1,0x76513a,1.35));
+/* ---- ІЗОМЕТРИЧНА КАМЕРА (ортографічна) ---- */
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 420);
+let camAngle = Math.PI/4;           /* обертається на Q/E */
+let viewSize = 32;                  /* висота кадру у світових одиницях */
+const CAM_DIST = 120, CAM_ELEV = 0.86;
+function updateCamProjection(){
+  const a = innerWidth/innerHeight;
+  const h = a < 1 ? Math.max(viewSize, 26/a) : viewSize;
+  camera.top = h/2; camera.bottom = -h/2;
+  camera.left = -h*a/2; camera.right = h*a/2;
+  camera.updateProjectionMatrix();
+}
+updateCamProjection();
 
-const sun=new THREE.DirectionalLight(0xffe1ad,2);
-sun.position.set(-15,28,12);
-scene.add(sun);
+/* ---- небо ---- */
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(300, 32, 20),
+  new THREE.ShaderMaterial({side:THREE.BackSide, depthWrite:false, fog:false,
+    uniforms:{top:{value:new THREE.Color(0x2b6ba6)},mid:{value:new THREE.Color(0xa6c8d4)},
+              bot:{value:new THREE.Color(0xf2c184)}},
+    vertexShader:`varying float h;void main(){h=normalize(position).y;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`varying float h;uniform vec3 top,mid,bot;void main(){
+      float t=clamp(h,-1.0,1.0);
+      vec3 c=t>0.08?mix(mid,top,smoothstep(0.08,0.8,t)):mix(bot,mid,smoothstep(-0.3,0.08,t));
+      gl_FragColor=vec4(c,1.0);}`}));
 
-function material(color){
-return new THREE.MeshStandardMaterial({color});
+/* ---- мапа оточення з того ж неба ----
+   Один раз запікаємо небо в маленьку кубічну карту й віддаємо її всім матеріалам.
+   Це головний трюк «реалістичності за безцінь»: метал починає відбивати небо,
+   а в тіні з'являється холодний підсвіт — без жодного додаткового світла в кадрі. */
+try{
+  const skyScene = new THREE.Scene();
+  skyScene.add(sky);                       /* тимчасово тримаємо небо окремо */
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(skyScene, 0.0, 1, 1000).texture;
+  pmrem.dispose();
+}catch(e){ /* немає PMREM — просто граємо без відбиттів */ }
+scene.add(sky);
+
+/* ---- світло: одне сонце + небесний підсвіт; решту робить мапа оточення ---- */
+scene.add(new THREE.HemisphereLight(0xa8c6e0, 0x6d4f2c, 0.35));
+const sun = new THREE.DirectionalLight(0xffeec4, 1.25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+/* вузька тіньова камера = різкі тіні при тій самій ціні. ±30 ледь перекриває арену */
+Object.assign(sun.shadow.camera, {left:-30, right:30, top:30, bottom:-30, near:1, far:150});
+sun.shadow.bias = -0.0008;
+sun.shadow.normalBias = 0.028;
+sun.shadow.camera.updateProjectionMatrix();
+scene.add(sun, sun.target);
+
+/* ===================== ШУМ І РЕЛЬЄФ ===================== */
+function hash2(x, y){
+  const n = Math.sin(x*127.1 + y*311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+function vnoise(x, y){
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x-xi, yf = y-yi;
+  const u = xf*xf*(3-2*xf), v = yf*yf*(3-2*yf);
+  return hash2(xi,yi)*(1-u)*(1-v) + hash2(xi+1,yi)*u*(1-v)
+       + hash2(xi,yi+1)*(1-u)*v   + hash2(xi+1,yi+1)*u*v;
+}
+function fbm(x, y, oct=5){
+  let s=0, a=.5, f=1;
+  for(let i=0;i<oct;i++){ s += a*vnoise(x*f, y*f); a*=.5; f*=2.03; }
+  return s;
+}
+const FLAT = 28;                       /* радіус рівної арени */
+function terrainH(x, z){
+  const d = Math.max(Math.abs(x), Math.abs(z));
+  const k = THREE.MathUtils.smoothstep(d, FLAT, 62);
+  if(k <= 0) return 0;
+  const dunes = (fbm(x*0.026+7, z*0.026+3) - 0.5) * 11;
+  const ridge = Math.pow(Math.abs(fbm(x*0.011, z*0.011) - 0.5)*2, 1.4) * 9;
+  const fine  = (fbm(x*0.13, z*0.13, 3) - 0.5) * 0.9;
+  return (dunes + ridge) * k + fine * Math.max(k, .25);
 }
 
-const ground=new THREE.Mesh(
-new THREE.PlaneGeometry(130,130),
-material(0xc69a56)
-);
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
-scene.add(ground);
-
-function box(w,h,d,color,x,y,z){
-const m=new THREE.Mesh(
-new THREE.BoxGeometry(w,h,d),
-material(color)
-);
-m.position.set(x,y,z);
-m.castShadow=true;
-scene.add(m);
-return m;
+/* ---- текстура піску ---- */
+function sandTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const g = c.getContext('2d');
+  g.fillStyle = '#c69a5f'; g.fillRect(0,0,1024,1024);
+  for(let i=0;i<5200;i++){
+    g.globalAlpha = .03 + Math.random()*.06;
+    g.fillStyle = Math.random()<.5 ? '#a37844' : '#e3bc85';
+    g.beginPath(); g.arc(Math.random()*1024, Math.random()*1024, 2+Math.random()*26, 0, 7); g.fill();
+  }
+  /* брижі піску */
+  g.globalAlpha = .07; g.strokeStyle = '#7f5c30'; g.lineWidth = 2;
+  for(let i=0;i<120;i++){
+    g.beginPath();
+    const y0 = Math.random()*1024;
+    g.moveTo(0, y0);
+    for(let x=0;x<=1024;x+=32) g.lineTo(x, y0 + Math.sin(x*.02 + i)*9 + (Math.random()-.5)*5);
+    g.stroke();
+  }
+  g.globalAlpha = .55;
+  for(let i=0;i<2600;i++){
+    g.fillStyle = Math.random()<.5 ? '#8b6634' : '#f2d3a1';
+    g.fillRect(Math.random()*1024, Math.random()*1024, 2, 2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(26, 26);
+  t.anisotropy = 4;
+  return t;
 }
 
-function cylinder(r1,r2,h,color,x,y,z){
-const m=new THREE.Mesh(
-new THREE.CylinderGeometry(r1,r2,h,10),
-material(color)
-);
-m.position.set(x,y,z);
-m.castShadow=true;
-scene.add(m);
-return m;
+/* ---- меш рельєфу з вертексними кольорами ---- */
+const TER = 260, SEG = 180;
+const terGeo = new THREE.PlaneGeometry(TER, TER, SEG, SEG);
+terGeo.rotateX(-Math.PI/2);
+{
+  const pos = terGeo.attributes.position;
+  const col = new Float32Array(pos.count*3);
+  const cSand = new THREE.Color(0xd7ab72), cDark = new THREE.Color(0x9c7340),
+        cPale = new THREE.Color(0xf0d6a6), cGrass = new THREE.Color(0x8e9152),
+        cRock = new THREE.Color(0xa08a72), tmpC = new THREE.Color();
+  for(let i=0;i<pos.count;i++){
+    const x = pos.getX(i), z = pos.getZ(i);
+    const h = terrainH(x, z);
+    pos.setY(i, h);
+    const n = fbm(x*0.05+40, z*0.05+40, 3);
+    tmpC.copy(cSand);
+    if(h > 1.2) tmpC.lerp(cPale, Math.min(1, (h-1.2)/5));
+    if(h < -0.6) tmpC.lerp(cDark, Math.min(1, (-h-0.6)/3));
+    if(n > 0.58) tmpC.lerp(cGrass, (n-0.58)*1.7);
+    if(n < 0.34) tmpC.lerp(cRock, (0.34-n)*1.2);
+    col[i*3] = tmpC.r; col[i*3+1] = tmpC.g; col[i*3+2] = tmpC.b;
+  }
+  terGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  terGeo.computeVertexNormals();
+}
+const terrain = new THREE.Mesh(terGeo, new THREE.MeshStandardMaterial({
+  map: sandTexture(), vertexColors:true, roughness:.98, metalness:0, envMapIntensity:.22}));
+terrain.receiveShadow = true;
+scene.add(terrain);
+
+/* ---- ґрунтова дорога (накладка) ---- */
+function roadTexture(){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 1024;
+  const g = c.getContext('2d');
+  g.clearRect(0,0,256,1024);
+  const grd = g.createLinearGradient(0,0,256,0);
+  grd.addColorStop(0,'#a3763c00'); grd.addColorStop(.18,'#9c7139cc');
+  grd.addColorStop(.5,'#8e6632dd'); grd.addColorStop(.82,'#9c7139cc'); grd.addColorStop(1,'#a3763c00');
+  g.fillStyle = grd; g.fillRect(0,0,256,1024);
+  g.strokeStyle = '#7a5629aa'; g.lineWidth = 7;
+  for(const x of [92, 164]){
+    g.beginPath(); g.moveTo(x, 0);
+    for(let y=0;y<=1024;y+=40) g.lineTo(x + Math.sin(y*.012)*7, y);
+    g.stroke();
+  }
+  for(let i=0;i<500;i++){
+    g.globalAlpha = .25;
+    g.fillStyle = Math.random()<.5 ? '#6e4e26' : '#c69a5f';
+    g.fillRect(30+Math.random()*196, Math.random()*1024, 3, 3);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1,2);
+  return t;
+}
+function road(x, z, rot, w, len){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len, 1, 40),
+    new THREE.MeshBasicMaterial({map:roadTexture(), transparent:true, depthWrite:false}));
+  m.rotation.set(-Math.PI/2, 0, rot);
+  const p = m.geometry.attributes.position;
+  m.position.set(x, 0, z);
+  scene.add(m);
+  /* притискаємо до рельєфу */
+  m.updateMatrixWorld();
+  const v = new THREE.Vector3();
+  for(let i=0;i<p.count;i++){
+    v.set(p.getX(i), p.getY(i), 0).applyMatrix4(m.matrixWorld);
+    p.setZ(i, terrainH(v.x, v.z) - m.position.y + 0.06);
+  }
+  p.needsUpdate = true;
+  return m;
+}
+road(0, 0, 0, 11, 150);
+road(0, 6, Math.PI/2, 9, 120);
+
+/* ===================== МАТЕРІАЛИ ТА ХЕЛПЕРИ ===================== */
+const mat = (color, rough=.95, metal=0, env=.6) =>
+  new THREE.MeshStandardMaterial({color, roughness:rough, metalness:metal, envMapIntensity:env});
+
+/* кеш геометрій: однакові коробки й циліндри рахуються один раз і шаруються.
+   Сотні будівельних деталей — це десятки геометрій, а не сотні. */
+const geoCache = new Map();
+function cached(key, make){
+  let g = geoCache.get(key);
+  if(!g){ g = make(); geoCache.set(key, g); }
+  return g;
+}
+const boxGeo = (w,h,d) => cached(`b${w}|${h}|${d}`, ()=>new THREE.BoxGeometry(w,h,d));
+const cylGeo = (r1,r2,h,s) => cached(`c${r1}|${r2}|${h}|${s}`, ()=>new THREE.CylinderGeometry(r1,r2,h,s));
+const sphGeo = (r,w,h) => cached(`s${r}|${w}|${h}`, ()=>new THREE.SphereGeometry(r,w,h));
+
+function addBox(w,h,d,m,x,y,z,parent=scene,recv=false){
+  const o = new THREE.Mesh(boxGeo(w,h,d), m);
+  o.position.set(x,y,z); o.castShadow = true; o.receiveShadow = recv; parent.add(o); return o;
+}
+function addCyl(r1,r2,h,seg,m,x,y,z,parent=scene,recv=false){
+  const o = new THREE.Mesh(cylGeo(r1,r2,h,seg), m);
+  o.position.set(x,y,z); o.castShadow = true; o.receiveShadow = recv; parent.add(o); return o;
+}
+function addSph(r,m,x,y,z,parent=scene,wseg=12,hseg=10){
+  const o = new THREE.Mesh(sphGeo(r,wseg,hseg), m);
+  o.position.set(x,y,z); o.castShadow = true; parent.add(o); return o;
 }
 
-// Дерева
-for(let i=0;i<34;i++){
-let x=(Math.random()-.5)*95;
-let z=(Math.random()-.5)*95;
-
-if(Math.abs(x)<12&&Math.abs(z)<12)continue;
-
-let r=.5+Math.random()*.8;
-cylinder(0,.35*r,1.5*r,0x5d4527,x,.75*r,z);
-
-let crown=new THREE.Mesh(
-new THREE.SphereGeometry(1,8,6),
-material(0x55713b)
-);
-crown.scale.set(1.3*r,.75*r,1.1*r);
-crown.position.set(x,1.6*r,z);
-scene.add(crown);
+/* ---- м'яка пляма-тінь під персонажами (дешевше за справжню контактну тінь) ---- */
+const blobTex = (()=>{
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64,64,2, 64,64,62);
+  grd.addColorStop(0,'#000000cc'); grd.addColorStop(.55,'#00000066'); grd.addColorStop(1,'#00000000');
+  g.fillStyle = grd; g.fillRect(0,0,128,128);
+  return new THREE.CanvasTexture(c);
+})();
+const blobGeo = new THREE.PlaneGeometry(1,1);
+blobGeo.rotateX(-Math.PI/2);
+const blobMat = new THREE.MeshBasicMaterial({map:blobTex, transparent:true,
+  opacity:.55, depthWrite:false});
+function addBlob(parent, r){
+  const m = new THREE.Mesh(blobGeo, blobMat);
+  m.scale.set(r*2, 1, r*2); m.position.y = .05; m.renderOrder = 1; parent.add(m); return m;
 }
 
-// Будинки
-for(let [x,z,c] of [
-[-13,-8,0x98633b],
-[13,-11,0xa36b3d],
-[-15,12,0x805034],
-[15,13,0x9a6037]
-]){
-box(7,5,6,c,x,2.5,z);
-
-let roof=new THREE.Mesh(
-new THREE.ConeGeometry(5,2.4,4),
-material(0x5a3020)
-);
-roof.position.set(x,6.1,z);
-roof.rotation.y=Math.PI/4;
-scene.add(roof);
+/* ---- капелюх із профілю: один меш із гнутими крисами замість двох циліндрів ---- */
+function hatMesh(brim, crown, h, m){
+  const p = [
+    new THREE.Vector2(0.001, h),
+    new THREE.Vector2(crown*.5,  h*.99),
+    new THREE.Vector2(crown*.88, h*.9),
+    new THREE.Vector2(crown,     h*.42),
+    new THREE.Vector2(crown,     .1),
+    new THREE.Vector2(crown*1.3, .02),
+    new THREE.Vector2(brim*.86,  0),
+    new THREE.Vector2(brim,      .1)
+  ];
+  const g = cached(`h${brim}|${crown}|${h}`, ()=>new THREE.LatheGeometry(p, 18));
+  const o = new THREE.Mesh(g, m);
+  o.castShadow = true; return o;
 }
 
-// Ковбой
-const player=new THREE.Group();
-scene.add(player);
+/* ===================== ДЕКОРАЦІЇ ===================== */
+const WOOD = mat(0x8a5a32,.92), WOOD2 = mat(0x6d4526,.95), WOOD3 = mat(0xa5703d,.9),
+      ROOF = mat(0x52311f,.95), GLASS = mat(0x2b3a44,.18,.4,1.4);
 
-const pants=material(0x493b32);
-const shirt=material(0x315b78);
-const skin=material(0xc98d5c);
-const hat=material(0x4b2d19);
-
-const legs=new THREE.Mesh(
-new THREE.CylinderGeometry(.32,.35,.85,10),pants
-);
-legs.position.y=.65;
-player.add(legs);
-
-const torso=new THREE.Mesh(
-new THREE.CylinderGeometry(.34,.42,.9,10),shirt
-);
-torso.position.y=1.35;
-player.add(torso);
-
-const head=new THREE.Mesh(
-new THREE.SphereGeometry(.28,12,10),skin
-);
-head.position.y=2.02;
-player.add(head);
-
-const brim=new THREE.Mesh(
-new THREE.CylinderGeometry(.58,.58,.07,16),hat
-);
-brim.position.y=2.28;
-player.add(brim);
-
-const crown=new THREE.Mesh(
-new THREE.CylinderGeometry(.32,.38,.32,12),hat
-);
-crown.position.y=2.46;
-player.add(crown);
-
-const gun=box(.13,.13,.62,0x34383b,0,0,0);
-gun.parent=player;
-gun.position.set(.42,1.48,-.38);
-
-// Керування
-let mouse={x:innerWidth/2,y:innerHeight/2};
-let shooting=false;
-let started=false;
-let joy={x:0,y:0,active:false};
-
-const joyBase=document.getElementById("joystick");
-const stick=document.getElementById("stick");
-const fireBtn=document.getElementById("fireBtn");
-
-function moveStick(e){
-const r=joyBase.getBoundingClientRect();
-const cx=r.left+r.width/2;
-const cy=r.top+r.height/2;
-
-let dx=e.clientX-cx;
-let dy=e.clientY-cy;
-let max=43;
-let len=Math.hypot(dx,dy);
-
-if(len>max){
-dx=dx/len*max;
-dy=dy/len*max;
+/* Декорацій сотні, тож усі вони — InstancedMesh: один виклик відмальовки на тип.
+   Трансформації збираємо в масиви, потім одним махом заливаємо в інстанси. */
+const dummy = new THREE.Object3D(), tmpCol = new THREE.Color();
+function buildInstanced(geo, material, items, castShadow=true){
+  const im = new THREE.InstancedMesh(geo, material, items.length);
+  items.forEach((it, i)=>{
+    dummy.position.set(it.p[0], it.p[1], it.p[2]);
+    dummy.rotation.set(it.r ? it.r[0] : 0, it.r ? it.r[1] : 0, it.r ? it.r[2] : 0);
+    if(Array.isArray(it.s)) dummy.scale.set(it.s[0], it.s[1], it.s[2]);
+    else dummy.scale.setScalar(it.s == null ? 1 : it.s);
+    dummy.updateMatrix();
+    im.setMatrixAt(i, dummy.matrix);
+    if(it.c != null) im.setColorAt(i, tmpCol.setHex(it.c));
+  });
+  im.instanceMatrix.needsUpdate = true;
+  if(im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.castShadow = castShadow;
+  im.frustumCulled = false;
+  scene.add(im);
+  return im;
 }
 
-joy.x=dx/max;
-joy.y=dy/max;
+/* перешкоди, куди не можна ставити турель (будинки, вежа) */
+const blockers = [];
 
-stick.style.transform=`translate(${dx}px,${dy}px)`;
+function house(x,z,rot,w=7,h=4.6,d=6,col=0x95633b,porch=true){
+  const g = new THREE.Group();
+  g.position.set(x, terrainH(x,z), z); g.rotation.y = rot; scene.add(g);
+  blockers.push({x, z, r: Math.max(w,d)*.62 + (porch ? 1.6 : 0)});
+  const body = mat(col,.96);
+  addBox(w,h,d,body,0,h/2,0,g,true);
+  for(let i=0;i<4;i++) addBox(w+.06,.1,d+.06,WOOD2,0,h*(i+1)/5,0,g);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(w*.78,2.1,4), ROOF);
+  roof.position.y = h+1.0; roof.rotation.y = Math.PI/4; roof.castShadow = true;
+  roof.receiveShadow = true; g.add(roof);
+  addBox(1.2,2.1,.12,mat(0x4a2d18),0,1.05,d/2+.02,g);
+  /* вікна з рамами — дрібниця, яка найбільше додає «справжності» фасаду */
+  for(const sx of [-1, 1]){
+    addBox(1.1,1.0,.1,GLASS,sx*(w/4+.3),2.7,d/2+.04,g);
+    addBox(1.26,.1,.14,WOOD2,sx*(w/4+.3),3.24,d/2+.05,g);
+    addBox(1.26,.1,.14,WOOD2,sx*(w/4+.3),2.16,d/2+.05,g);
+    addBox(.1,1.16,.14,WOOD2,sx*(w/4+.3)-.6,2.7,d/2+.05,g);
+    addBox(.1,1.16,.14,WOOD2,sx*(w/4+.3)+.6,2.7,d/2+.05,g);
+  }
+  if(porch){
+    addBox(w+1.2,.18,2.2,WOOD3,0,.2,d/2+1.1,g,true);
+    addBox(w+1.4,.2,2.6,ROOF,0,2.9,d/2+1.2,g);
+    addBox(.18,2.7,.18,WOOD2,-w/2-.4,1.45,d/2+2.1,g);
+    addBox(.18,2.7,.18,WOOD2, w/2+.4,1.45,d/2+2.1,g);
+    /* поручні ґанку */
+    addBox(w+1.3,.1,.1,WOOD3,0,1.1,d/2+2.1,g);
+  }
+  return g;
 }
 
-function releaseStick(){
-joy.x=0;
-joy.y=0;
-joy.active=false;
-stick.style.transform="translate(0,0)";
+function saloon(x,z,rot){
+  const g = house(x,z,rot,9,5.4,7,0xa06c3c);
+  addBox(5.2,1.5,.2,mat(0x6b3b1c),0,6.0,3.6,g);
+  const c = document.createElement('canvas'); c.width=320; c.height=96;
+  const k = c.getContext('2d');
+  k.fillStyle='#6b3b1c'; k.fillRect(0,0,320,96);
+  k.strokeStyle='#ffd37a'; k.lineWidth=5; k.strokeRect(7,7,306,82);
+  k.fillStyle='#ffd37a'; k.font='bold 46px Georgia'; k.textAlign='center';
+  k.fillText('SALOON',160,64);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(5,1.4),
+    new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));
+  plate.position.set(0,6.0,3.72); g.add(plate);
+  addCyl(.42,.42,1.0,12,WOOD2,-3.6,.5,5.2,g,true);
+  addCyl(.42,.42,1.0,12,WOOD2, 3.6,.5,5.4,g,true);
 }
 
-joyBase.addEventListener("pointerdown",e=>{
-e.preventDefault();
-joy.active=true;
-joyBase.setPointerCapture(e.pointerId);
-moveStick(e);
-});
-
-joyBase.addEventListener("pointermove",e=>{
-if(joy.active)moveStick(e);
-});
-
-joyBase.addEventListener("pointerup",releaseStick);
-joyBase.addEventListener("pointercancel",releaseStick);
-
-fireBtn.addEventListener("pointerdown",e=>{
-e.preventDefault();
-shooting=true;
-fireBtn.setPointerCapture(e.pointerId);
-});
-fireBtn.addEventListener("pointerup",()=>shooting=false);
-fireBtn.addEventListener("pointercancel",()=>shooting=false);
-
-addEventListener("mousemove",e=>{
-mouse.x=e.clientX;
-mouse.y=e.clientY;
-});
-
-addEventListener("mousedown",e=>{
-if(e.button===0)shooting=true;
-});
-
-addEventListener("mouseup",e=>{
-if(e.button===0)shooting=false;
-});
-
-addEventListener("resize",()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
-});
-
-// Стан гри
-let coins=0;
-let wave=1;
-let kills=0;
-let health=100;
-
-let rate=0;
-let damage=0;
-let size=0;
-
-let bandits=[];
-let bullets=[];
-let drops=[];
-
-let lastShot=0;
-let waveWait=0;
-
-const costs={rate:25,damage:30,size:20};
-
-function updateShop(){
-for(let k of ["rate","damage","size"]){
-let level={rate,damage,size}[k];
-
-document.getElementById(k+"Info").textContent="Рівень "+level;
-document.getElementById(k+"Btn").textContent=
-costs[k]*(level+1)+" 🪙";
-
-document.getElementById(k+"Btn").disabled=
-coins<costs[k]*(level+1)||level>=5;
-}
+function waterTower(x,z){
+  const g = new THREE.Group(); g.position.set(x, terrainH(x,z), z); scene.add(g);
+  blockers.push({x, z, r:2.4});
+  for(const [dx,dz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+    const leg = addBox(.22,6.2,.22,WOOD2,dx*1.25,3.1,dz*1.25,g);
+    leg.rotation.set(dz*0.04,0,-dx*0.04);
+  }
+  addBox(3.2,.16,3.2,WOOD3,0,6.2,0,g);
+  addCyl(1.5,1.6,2.6,14,WOOD,0,7.6,0,g,true);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(1.8,1.1,14), ROOF);
+  cone.position.y = 9.45; cone.castShadow = true; g.add(cone);
 }
 
-function buy(k){
-let level={rate,damage,size}[k];
-let cost=costs[k]*(level+1);
-
-if(coins<cost||level>=5)return;
-
-coins-=cost;
-
-if(k==="rate")rate++;
-if(k==="damage")damage++;
-if(k==="size")size++;
-
-updateShop();
+function fence(x,z,len,rot){
+  const g = new THREE.Group(); g.position.set(x, terrainH(x,z), z); g.rotation.y = rot; scene.add(g);
+  for(let i=0;i<=len;i++) addBox(.14,1.25,.14,WOOD2,i*1.6-len*.8,.62,0,g);
+  addBox(len*1.6,.1,.08,WOOD3,0,1.0,0,g);
+  addBox(len*1.6,.1,.08,WOOD3,0,.55,0,g);
 }
 
-["rate","damage","size"].forEach(k=>{
-document.getElementById(k+"Btn").onclick=()=>buy(k);
-});
+/* бочки й ящики біля будівель — дешеві, а містечко відразу «живе» */
+function props(x, z, rot){
+  const g = new THREE.Group(); g.position.set(x, terrainH(x,z), z); g.rotation.y = rot; scene.add(g);
+  addCyl(.42,.38,1.0,12,WOOD,0,.5,0,g,true);
+  for(const y of [.2,.5,.8]) addCyl(.44,.44,.07,12,mat(0x4a4a50,.5,.7),0,y,0,g);
+  const box = addBox(.8,.8,.8,WOOD3,1.1,.4,.2,g,true); box.rotation.y = .4;
+  addBox(.84,.08,.84,WOOD2,1.1,.76,.2,g).rotation.y = .4;
+}
 
-// Створення бандитів
-function makeBandit(){
-let a=Math.random()*Math.PI*2;
-let r=23+Math.random()*9;
+/* --- розставляємо містечко --- */
+saloon(-15,-13, 0.25);
+house(15,-14, -0.3, 7,4.6,6, 0x8d5c34);
+house(-18, 13, 2.9, 7.5,4.8,6, 0x7d5030);
+house( 17, 14, 3.4, 7,4.4,6, 0x9a6639);
+house(-7, -23, 0.05, 6,4.2,5.5, 0x8a5a32, false);
+waterTower(-25, 3);
+fence(9, -4, 5, 0.1);
+fence(-9, 21, 6, 1.6);
+props(-20.5, -7.5, .6);
+props(20, -10, -.5);
+props(-13, 17.5, 2.1);
 
-let g=new THREE.Group();
-scene.add(g);
+/* --- пустельна флора й каміння: усе в інстансах --- */
+{
+  const rocks = [], bushes = [], cactBody = [], cactArm = [], cactTip = [], mesaSeg = [];
 
-g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);
+  for(let i=0;i<90;i++){
+    const a = Math.random()*6.283, r = 12 + Math.random()*80;
+    const x = Math.cos(a)*r, z = Math.sin(a)*r, s = .3 + Math.random()*1.1;
+    rocks.push({p:[x, terrainH(x,z) + s*.42, z],
+      r:[Math.random()*3, Math.random()*3, Math.random()*3],
+      s:[s, s*(.55+Math.random()*.35), s*(.85+Math.random()*.3)],
+      c: [0x90806d, 0x9e8b74, 0x857460, 0xa08d73][(Math.random()*4)|0]});
+  }
 
-let body=new THREE.Mesh(
-new THREE.CylinderGeometry(.32,.38,.9,8),
-material(0x71352c)
-);
-body.position.y=1.15;
-g.add(body);
+  for(let i=0;i<70;i++){
+    const a = Math.random()*6.283, r = 10 + Math.random()*78;
+    const x = Math.cos(a)*r, z = Math.sin(a)*r, y = terrainH(x,z);
+    const c = Math.random()<.5 ? 0x8e7a3f : 0x7d8a4a;
+    for(let j=0;j<6;j++)
+      bushes.push({p:[x + (Math.random()-.5)*.55, y + .28, z + (Math.random()-.5)*.55],
+        r:[(Math.random()-.5)*.8, Math.random()*3, (Math.random()-.5)*.8],
+        s:[1, .7 + Math.random()*1.0, 1], c});
+  }
 
-let head=new THREE.Mesh(
-new THREE.SphereGeometry(.25,10,8),
-material(0x9b694a)
-);
-head.position.y=1.82;
-g.add(head);
+  for(let i=0;i<46;i++){
+    const a = Math.random()*6.283, r = 14 + Math.random()*66;
+    const x = Math.cos(a)*r, z = Math.sin(a)*r;
+    if(Math.max(Math.abs(x),Math.abs(z)) < 13) continue;
+    const s = .65 + Math.random()*.75, y = terrainH(x,z), ry = Math.random()*6.3;
+    const c = Math.random()<.5 ? 0x4e7a43 : 0x3f6638;
+    cactBody.push({p:[x, y + 1.35*s, z], r:[0,ry,0], s:[s,s,s], c});
+    cactTip.push({p:[x, y + 2.7*s, z], s:s*1.16, c});
+    const arms = [];
+    if(Math.random()<.8) arms.push(1);
+    if(Math.random()<.6) arms.push(-1);
+    for(const d of arms){
+      const dx = Math.cos(ry)*d*s, dz = -Math.sin(ry)*d*s;
+      cactArm.push({p:[x + dx*.5, y + 1.5*s, z + dz*.5], r:[0, ry, d*Math.PI/2], s:[s,s*1.05,s], c});
+      cactArm.push({p:[x + dx*.98, y + 2.05*s, z + dz*.98], r:[0,ry,0], s:[s,s,s], c});
+      cactTip.push({p:[x + dx*.98, y + 2.55*s, z + dz*.98], s:s*.63, c});
+    }
+  }
 
-let b=new THREE.Mesh(
-new THREE.CylinderGeometry(.38,.38,.07,12),
-material(0x28201b)
-);
-b.position.y=2.04;
-g.add(b);
+  const bands = [0xb08a63, 0xc0956b, 0x9c7850, 0xad8259];
+  for(let i=0;i<14;i++){
+    const a = i/14*6.283 + Math.random()*.3, rr = 62 + Math.random()*40;
+    const x = Math.cos(a)*rr, z = Math.sin(a)*rr;
+    const r = 7 + Math.random()*9, h = 9 + Math.random()*16, y0 = terrainH(x,z) - 1;
+    let y = 0;
+    for(let k=0;k<4;k++){
+      const hh = h/4 * (1 + (Math.random()-.5)*.3), rad = r * (1 - k*.1);
+      mesaSeg.push({p:[x, y0 + y + hh/2, z], r:[0, Math.random()*3, 0],
+        s:[rad, hh, rad], c:bands[k]});
+      y += hh;
+    }
+  }
 
-g.userData={
-hp:2+Math.floor(wave*.65),
-speed:1.05+wave*.09
+  const stoneMat = new THREE.MeshStandardMaterial({roughness:.95, metalness:0,
+    flatShading:true, envMapIntensity:.5});
+  const plantMat = new THREE.MeshStandardMaterial({roughness:.85, metalness:0, envMapIntensity:.5});
+  const dryMat   = new THREE.MeshStandardMaterial({roughness:1, metalness:0, envMapIntensity:.4});
+
+  buildInstanced(cached('rockG', ()=>new THREE.DodecahedronGeometry(1,0)), stoneMat, rocks);
+  buildInstanced(boxGeo(.06,.6,.06), dryMat, bushes, false);
+  buildInstanced(cylGeo(.34,.44,2.7,9), plantMat, cactBody);
+  buildInstanced(cylGeo(.18,.2,1.0,7), plantMat, cactArm);
+  buildInstanced(sphGeo(.3,8,6), plantMat, cactTip);
+  buildInstanced(cylGeo(.93,1,1,7), stoneMat, mesaSeg);
+}
+
+/* --- перекотиполе: 7 кущів = 56 гілочок в одному інстансі --- */
+const WEEDN = 7, WEEDB = 8;
+const weedIM = new THREE.InstancedMesh(boxGeo(.05,.75,.05),
+  mat(0x9c8747, 1, 0, .4), WEEDN*WEEDB);
+weedIM.frustumCulled = false; weedIM.castShadow = true; scene.add(weedIM);
+const weeds = [];
+for(let i=0;i<WEEDN;i++){
+  const branches = [];
+  for(let j=0;j<WEEDB;j++)
+    branches.push(new THREE.Euler(Math.random()*3, Math.random()*3, Math.random()*3));
+  weeds.push({
+    pos: new THREE.Vector3((Math.random()-.5)*110, 0, (Math.random()-.5)*110),
+    rot: new THREE.Euler(), s: .4 + Math.random()*.35, branches,
+    dir: new THREE.Vector2(.7+Math.random()*.5, (Math.random()-.5)*.6).normalize(),
+    spd: 2.6 + Math.random()*2.4
+  });
+}
+const weedHost = new THREE.Object3D(), weedBranch = new THREE.Object3D();
+weedHost.add(weedBranch);
+function updateWeeds(dt, now){
+  let n = 0;
+  for(const w of weeds){
+    w.pos.x += w.dir.x * w.spd * dt;
+    w.pos.z += w.dir.y * w.spd * dt;
+    if(Math.abs(w.pos.x) > 70 || Math.abs(w.pos.z) > 70)
+      w.pos.set(-Math.sign(w.dir.x)*68 + (Math.random()-.5)*20, 0, (Math.random()-.5)*120);
+    w.pos.y = terrainH(w.pos.x, w.pos.z) + w.s*.8 + Math.abs(Math.sin(now*.004))*.15;
+    w.rot.x += w.spd*dt*1.6; w.rot.z += w.spd*dt*.6;
+    weedHost.position.copy(w.pos); weedHost.rotation.copy(w.rot);
+    weedHost.scale.setScalar(w.s);
+    weedHost.updateMatrixWorld(true);
+    for(const e of w.branches){
+      weedBranch.rotation.copy(e);
+      weedBranch.updateMatrixWorld(true);
+      weedIM.setMatrixAt(n++, weedBranch.matrixWorld);
+    }
+  }
+  weedIM.instanceMatrix.needsUpdate = true;
+}
+
+/* ===================== ШЕРИФ (ГРАВЕЦЬ) =====================
+   Силует навмисне інший, ніж у бандитів: світлий капелюх із широкими крисами,
+   синя сорочка, шкіряна жилетка, золота зірка, червона хустка. Бандити — темні
+   й у чорних банданах, тож навіть здалеку видно, хто свій. */
+const player = new THREE.Group(); scene.add(player);
+const JEANS = mat(0x3b5068,.9), SHIRT = mat(0x2f6ea8,.85), SKIN = mat(0xe0ab77,.75),
+      HAT_W = new THREE.MeshStandardMaterial({color:0xf0e2c0, roughness:.78,
+        side:THREE.DoubleSide, envMapIntensity:.7}),
+      VEST = mat(0x8a5a2c,.8), BOOT = mat(0x5a3a1e,.7), METAL = mat(0xb9c2cc,.25,.95,1.5),
+      BELT = mat(0x3a2414,.7), SCARF = mat(0xc33a2c,.9), GOLD = mat(0xe8b23a,.3,.9,1.4),
+      DARKMET = mat(0x3a3f46,.4,.85,1.1), EYE = mat(0x241a12,.5);
+
+const legL = new THREE.Group(), legR = new THREE.Group();
+legL.position.set(-.18,.84,0); legR.position.set(.18,.84,0);
+player.add(legL, legR);
+for(const l of [legL, legR]){
+  addCyl(.155,.125,.82,9,JEANS,0,-.41,0,l);
+  addBox(.27,.17,.44,BOOT,0,-.86,.07,l);          /* чобіт */
+  addBox(.2,.1,.14,BOOT,0,-.95,-.09,l);           /* підбор */
+}
+const torso = addCyl(.3,.41,.84,12,SHIRT,0,1.27,0,player);
+/* жилетка — дві пластини поверх сорочки */
+addBox(.2,.6,.1,VEST,-.23,1.33,.26,player);
+addBox(.2,.6,.1,VEST, .23,1.33,.26,player);
+addBox(.5,.62,.1,VEST,0,1.33,-.3,player);
+addCyl(.43,.43,.15,14,BELT,0,.88,0,player);
+addBox(.19,.19,.07,GOLD,0,.88,.41,player);        /* пряжка */
+addCyl(.3,.34,.21,14,SCARF,0,1.63,0,player);      /* хустка */
+const head = addSph(.26,SKIN,0,1.9,0,player,14,12);
+head.scale.set(1,1.06,.96);
+addSph(.045,EYE,-.1,1.94,.22,player,6,5);
+addSph(.045,EYE, .1,1.94,.22,player,6,5);
+addSph(.055,SKIN,0,1.86,.26,player,6,6);          /* ніс */
+const hat = hatMesh(.62,.3,.4,HAT_W); hat.position.y = 2.1; player.add(hat);
+addCyl(.305,.315,.08,16,mat(0x6b4526,.8),0,2.17,0,player);  /* стрічка на капелюсі */
+/* зірка шерифа */
+{
+  const star = new THREE.Shape();
+  for(let i=0;i<10;i++){
+    const a = i/10*Math.PI*2 - Math.PI/2, r = i%2 ? .055 : .12;
+    i ? star.lineTo(Math.cos(a)*r, Math.sin(a)*r) : star.moveTo(Math.cos(a)*r, Math.sin(a)*r);
+  }
+  const sm = new THREE.Mesh(new THREE.ExtrudeGeometry(star,
+    {depth:.03, bevelEnabled:false}), GOLD);
+  sm.position.set(-.22, 1.42, .33); sm.castShadow = true; player.add(sm);
+}
+
+const armR = new THREE.Group(); armR.position.set(.44,1.52,0); player.add(armR);
+addCyl(.12,.1,.5,8,SHIRT,0,0,.22,armR).rotation.x = Math.PI/2;
+addSph(.1,SKIN,0,0,.48,armR,8,7);                 /* кисть */
+const armL = new THREE.Group(); armL.position.set(-.44,1.52,0); player.add(armL);
+addCyl(.12,.1,.6,8,SHIRT,0,-.22,.08,armL).rotation.x = .35;
+addSph(.1,SKIN,0,-.48,.2,armL,8,7);
+
+/* ---- зброя в руці: п'ять моделей, видима завжди одна ---- */
+const gunModels = {};
+{
+  const hold = new THREE.Group(); hold.position.set(0,0,.5); armR.add(hold);
+
+  const g1 = new THREE.Group();                                   /* револьвер */
+  addBox(.085,.1,.42,METAL,0,.02,.2,g1);
+  addCyl(.075,.075,.16,10,DARKMET,0,.02,.1,g1).rotation.z = Math.PI/2;
+  addBox(.08,.19,.1,mat(0x6b4526,.8),0,-.1,-.02,g1);
+  gunModels.revolver = g1;
+
+  const g2 = new THREE.Group();                                   /* дробовик */
+  addCyl(.055,.055,.72,8,DARKMET,-.045,.02,.3,g2).rotation.x = Math.PI/2;
+  addCyl(.055,.055,.72,8,DARKMET, .045,.02,.3,g2).rotation.x = Math.PI/2;
+  addBox(.17,.13,.34,mat(0x7a4b26,.85),0,-.02,-.06,g2);
+  gunModels.shotgun = g2;
+
+  const g3 = new THREE.Group();                                   /* вінчестер */
+  addCyl(.038,.038,.95,8,DARKMET,0,.05,.42,g3).rotation.x = Math.PI/2;
+  addBox(.1,.14,.5,mat(0x8a5527,.85),0,-.02,.02,g3);
+  addBox(.06,.1,.2,DARKMET,0,-.1,.18,g3);
+  gunModels.rifle = g3;
+
+  const g4 = new THREE.Group();                                   /* гатлінг */
+  for(let i=0;i<6;i++){
+    const a = i/6*Math.PI*2;
+    addCyl(.03,.03,.72,6,DARKMET,Math.cos(a)*.08,.05+Math.sin(a)*.08,.36,g4)
+      .rotation.x = Math.PI/2;
+  }
+  addCyl(.15,.15,.22,12,METAL,0,.05,.06,g4).rotation.x = Math.PI/2;
+  addBox(.08,.2,.1,mat(0x6b4526,.8),0,-.12,-.02,g4);
+  gunModels.gatling = g4;
+
+  const g5 = new THREE.Group();                                   /* динаміт */
+  for(let i=0;i<3;i++)
+    addCyl(.05,.05,.3,8,mat(0xb33a2a,.9),(i-1)*.1,0,.16,g5).rotation.x = Math.PI/2;
+  addCyl(.055,.055,.1,8,mat(0x2a2a2a,.9),0,0,.16,g5).rotation.x = Math.PI/2;
+  gunModels.dynamite = g5;
+
+  for(const k in gunModels){ gunModels[k].visible = false; hold.add(gunModels[k]); }
+}
+
+const flash = new THREE.Mesh(new THREE.ConeGeometry(.22,.6,8),
+  new THREE.MeshBasicMaterial({color:0xffd56a, transparent:true, opacity:.9}));
+flash.rotation.x = Math.PI/2; flash.position.set(0,.02,1.15); flash.visible = false; armR.add(flash);
+const flashLight = new THREE.PointLight(0xffb347, 0, 9); flashLight.position.set(0,0,1.0); armR.add(flashLight);
+addBlob(player, .62);
+
+/* ---- промінь прицілювання (для правого джойстика) ---- */
+const aimLine = (()=>{
+  const c = document.createElement('canvas'); c.width = 16; c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0,128,0,0);
+  grd.addColorStop(0,'#ffd37aff'); grd.addColorStop(.6,'#ffb04ca0'); grd.addColorStop(1,'#ffb04c00');
+  g.fillStyle = grd; g.fillRect(0,0,16,128);
+  const geo = new THREE.PlaneGeometry(1.0, 9);
+  geo.rotateX(Math.PI/2); geo.translate(0, 0, 4.7);
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+    map:new THREE.CanvasTexture(c), transparent:true, opacity:.35,
+    depthWrite:false, side:THREE.DoubleSide}));
+  m.visible = false; scene.add(m); return m;
+})();
+
+/* ===================== СМУГИ ЗДОРОВ'Я НАД ПЕРСОНАЖАМИ ===================== */
+const barBgMat = new THREE.MeshBasicMaterial({color:0x14100a, transparent:true,
+  opacity:.72, depthTest:false});
+function makeBar(w, h){
+  const g = new THREE.Group();
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(w+.1, h+.09), barBgMat);
+  bg.renderOrder = 20;
+  const fg = new THREE.PlaneGeometry(w, h); fg.translate(w/2, 0, 0);
+  const fill = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({
+    color:0x6fcf4a, depthTest:false, transparent:true}));
+  fill.position.set(-w/2, 0, .01); fill.renderOrder = 21;
+  g.add(bg, fill);
+  g.userData = {fill, w};
+  scene.add(g);
+  return g;
+}
+const C_OK = new THREE.Color(0x6fcf4a), C_MID = new THREE.Color(0xf0bb3a),
+      C_LOW = new THREE.Color(0xd94a2b);
+function setBar(bar, ratio, opacity=1){
+  ratio = Math.max(0, Math.min(1, ratio));
+  const f = bar.userData.fill;
+  f.scale.x = Math.max(.0001, ratio);
+  f.material.color.copy(ratio > .55 ? C_OK : ratio > .28 ? C_MID : C_LOW);
+  f.material.opacity = opacity;
+  bar.children[0].material.opacity = .72*opacity;
+  bar.visible = opacity > .02;
+}
+const playerBar = makeBar(1.5, .17);
+
+/* ===================== ЗВУК ===================== */
+let actx = null;
+function audio(){ if(!actx) try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} return actx; }
+function noiseBurst(a, t, dur, cutoff, vol, decay){
+  const n = a.createBufferSource(), len = Math.ceil(a.sampleRate*dur);
+  const buf = a.createBuffer(1,len,a.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, decay);
+  n.buffer = buf;
+  const f = a.createBiquadFilter(); f.type='lowpass'; f.frequency.value = cutoff;
+  const g = a.createGain(); g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  n.connect(f).connect(g).connect(a.destination); n.start(t);
+}
+function blast(type){
+  const a = audio(); if(!a) return;
+  const t = a.currentTime;
+  if(type === 'shot')          noiseBurst(a, t, .18, 1600, .22, 2.6);
+  else if(type === 'shotgun')  noiseBurst(a, t, .34, 900,  .30, 1.8);
+  else if(type === 'rifle'){   noiseBurst(a, t, .22, 3200, .24, 3.2); }
+  else if(type === 'gatling')  noiseBurst(a, t, .07, 2400, .13, 3.6);
+  else if(type === 'boom'){
+    noiseBurst(a, t, .7, 420, .36, 1.2);
+    const o = a.createOscillator(), g = a.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(140,t);
+    o.frequency.exponentialRampToValueAtTime(34,t+.5);
+    g.gain.setValueAtTime(.3,t); g.gain.exponentialRampToValueAtTime(.001,t+.6);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t+.62);
+  }
+  else if(type === 'turret')   noiseBurst(a, t, .09, 1900, .1, 3.4);
+  else if(type === 'build'){
+    [440,660,880].forEach((hz,i)=>{
+      const o = a.createOscillator(), g = a.createGain();
+      o.type='square'; o.frequency.value = hz;
+      g.gain.setValueAtTime(.0001,t+i*.07);
+      g.gain.exponentialRampToValueAtTime(.08,t+i*.07+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+i*.07+.16);
+      o.connect(g).connect(a.destination); o.start(t+i*.07); o.stop(t+i*.07+.18);
+    });
+  }
+  else if(type === 'coin'){
+    [880,1320].forEach((hz,i)=>{
+      const o = a.createOscillator(), g = a.createGain();
+      o.type='triangle'; o.frequency.value = hz;
+      g.gain.setValueAtTime(.0001,t+i*.06);
+      g.gain.exponentialRampToValueAtTime(.11,t+i*.06+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+i*.06+.18);
+      o.connect(g).connect(a.destination); o.start(t+i*.06); o.stop(t+i*.06+.2);
+    });
+  } else if(type === 'hit'){
+    const o = a.createOscillator(), g = a.createGain();
+    o.type='square'; o.frequency.setValueAtTime(180,t);
+    o.frequency.exponentialRampToValueAtTime(60,t+.12);
+    g.gain.setValueAtTime(.09,t); g.gain.exponentialRampToValueAtTime(.001,t+.14);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t+.15);
+  } else if(type === 'wave'){
+    const o = a.createOscillator(), g = a.createGain();
+    o.type='sawtooth'; o.frequency.setValueAtTime(140,t);
+    o.frequency.linearRampToValueAtTime(220,t+.5);
+    g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.06,t+.1);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.8);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t+.85);
+  }
+}
+
+/* ===================== ЧАСТИНКИ ===================== */
+const fx = [];
+const puffGeo = new THREE.SphereGeometry(1,7,6);
+function puff(x,y,z,color,count,power,size){
+  for(let i=0;i<count;i++){
+    const m = new THREE.Mesh(puffGeo, new THREE.MeshBasicMaterial({
+      color, transparent:true, opacity:.75, depthWrite:false}));
+    m.scale.setScalar(size*(.5+Math.random()*.8));
+    m.position.set(x,y,z);
+    fx.push({m, v:new THREE.Vector3((Math.random()-.5)*power,
+      Math.random()*power*.8+.4, (Math.random()-.5)*power),
+      life:.5+Math.random()*.4, grow:1.9});
+    scene.add(m);
+  }
+}
+
+/* ===================== ЗБРОЯ ===================== */
+/* Усі числа зброї зібрані тут — крути скільки влізе.
+   rate — мілісекунди між пострілами, pellets — скільки куль за постріл. */
+const WEAPONS = {
+  revolver: {name:'Револьвер', ico:'🔫', cost:0,   dmg:1, rate:500,  speed:36, pellets:1,
+             spread:0,    life:1.3, rad:.11, snd:'shot',
+             ds:'Надійний. Б\'є по одному, зате завжди.'},
+  shotgun:  {name:'Дробовик',  ico:'💥', cost:130, dmg:1, rate:760,  speed:30, pellets:6,
+             spread:.36,  life:.6,  rad:.1,  snd:'shotgun',
+             ds:'Шість картечин віялом. Страшний зблизька.'},
+  rifle:    {name:'Вінчестер', ico:'🎯', cost:200, dmg:4, rate:600,  speed:64, pellets:1,
+             spread:0,    life:2.0, rad:.12, pierce:3, snd:'rifle',
+             ds:'Прошиває трьох бандитів поспіль.'},
+  gatling:  {name:'Гатлінг',   ico:'⚙️', cost:320, dmg:1, rate:105,  speed:44, pellets:1,
+             spread:.1,   life:1.1, rad:.09, snd:'gatling',
+             ds:'Стіна свинцю. Трохи розкидає.'},
+  dynamite: {name:'Динаміт',   ico:'🧨', cost:260, dmg:5, rate:1050, speed:17, pellets:1,
+             spread:0,    life:2.4, rad:.2, lob:true, blastR:3.6, snd:'shot',
+             ds:'Летить дугою і вибухає. Дістає цілу юрбу.'}
 };
+const WKEYS = Object.keys(WEAPONS);
 
-bandits.push(g);
+/* ===================== СТАН ===================== */
+const MAXW = 10, LVLMAX = 5, TURRET_MAX = 6;
+let coins=0, wave=1, kills=0, health=100, maxHealth=100;
+let rate=0, damage=0, size=0, heals=0, turpow=0;
+let bandits=[], bullets=[], drops=[], turrets=[];
+let lastShot=0, waveWait=0, started=false, shake=0, hurtFlash=0;
+let gun = 'revolver', owned = {revolver:true};
+let placing = false;
+const costs = {rate:25, damage:30, size:20, heal:35, turpow:60};
+const turretCost = () => 90 + turrets.length*55;
+
+/* ===================== ТУРЕЛІ ===================== */
+const TURRET_HP = 70, TURRET_RANGE = 15;
+function makeTurretMesh(ghost=false){
+  const g = new THREE.Group();
+  const wood = ghost ? null : WOOD2, steel = ghost ? null : METAL;
+  const M = ghost
+    ? new THREE.MeshStandardMaterial({color:0x7fe06a, transparent:true, opacity:.5,
+        roughness:.5, emissive:0x2d6b22})
+    : null;
+  const w = M || wood, s = M || steel, d = M || DARKMET;
+  /* тринога */
+  for(let i=0;i<3;i++){
+    const a = i/3*Math.PI*2;
+    const leg = addBox(.14,1.0,.14,w,Math.cos(a)*.42,.5,Math.sin(a)*.42,g);
+    leg.rotation.set(Math.sin(a)*.22, 0, -Math.cos(a)*.22);
+  }
+  addCyl(.46,.52,.16,10,w,0,1.02,0,g);
+  addBox(.9,.16,.9,w,0,.12,0,g);                 /* помост */
+  const head = new THREE.Group(); head.position.y = 1.32; g.add(head);
+  addCyl(.3,.34,.42,12,s,0,0,0,head);
+  addBox(.5,.3,.5,d,0,.26,0,head);
+  for(let i=0;i<4;i++){
+    const a = i/4*Math.PI*2;
+    addCyl(.045,.045,.95,6,d,Math.cos(a)*.08,.26+Math.sin(a)*.08,.5,head)
+      .rotation.x = Math.PI/2;
+  }
+  addBox(.28,.2,.3,M || mat(0x6b4526,.85),0,.26,-.34,head);   /* короб із набоями */
+  g.userData.head = head;
+  if(!ghost){
+    addBlob(g, .62);
+    const mf = new THREE.Mesh(new THREE.ConeGeometry(.16,.44,7),
+      new THREE.MeshBasicMaterial({color:0xffd56a, transparent:true, opacity:.9}));
+    mf.rotation.x = Math.PI/2; mf.position.set(0,.26,1.1); mf.visible = false;
+    head.add(mf); g.userData.mf = mf;
+    /* прапорець — щоб турель було видно в юрбі */
+    addBox(.03,.5,.03,DARKMET,0,.5,-.3,head);
+    const fl = addBox(.3,.2,.02,mat(0xd84a2a,.9),.16,.66,-.3,head);
+    g.userData.flag = fl;
+  }
+  return g;
+}
+const ghostTurret = makeTurretMesh(true);
+ghostTurret.visible = false; scene.add(ghostTurret);
+const ghostRing = new THREE.Mesh(new THREE.RingGeometry(TURRET_RANGE-.18, TURRET_RANGE, 48),
+  new THREE.MeshBasicMaterial({color:0x7fe06a, transparent:true, opacity:.25,
+    side:THREE.DoubleSide, depthWrite:false}));
+ghostRing.rotation.x = -Math.PI/2; ghostRing.visible = false; scene.add(ghostRing);
+const ghostPos = new THREE.Vector3(0,0,4);
+
+function spotFree(x, z){
+  if(Math.max(Math.abs(x), Math.abs(z)) > 25) return false;
+  if(Math.hypot(x - player.position.x, z - player.position.z) < 1.4) return false;
+  for(const b of blockers) if(Math.hypot(x-b.x, z-b.z) < b.r) return false;
+  for(const t of turrets) if(Math.hypot(x-t.g.position.x, z-t.g.position.z) < 2.6) return false;
+  return true;
+}
+function placeTurret(x, z){
+  const g = makeTurretMesh();
+  g.position.set(x, 0, z);
+  scene.add(g);
+  turrets.push({g, head:g.userData.head, mf:g.userData.mf,
+    hp:TURRET_HP, maxhp:TURRET_HP, cool:0, flash:0, bar:makeBar(1.3,.15)});
+  puff(x, .4, z, 0xc9a06a, 12, 2.4, .16);
+  blast('build');
+}
+function startPlacing(){
+  if(turrets.length >= TURRET_MAX){ centerMsg('БІЛЬШЕ ТУРЕЛЕЙ НЕ ВЛІЗЕ', 1300); return; }
+  if(coins < turretCost()) return;
+  placing = true;
+  document.getElementById('place').style.display = 'block';
+  ghostTurret.visible = ghostRing.visible = true;
+}
+function stopPlacing(){
+  placing = false;
+  document.getElementById('place').style.display = 'none';
+  ghostTurret.visible = ghostRing.visible = false;
+}
+function confirmPlace(){
+  if(!placing) return;
+  const x = ghostPos.x, z = ghostPos.z;
+  if(!spotFree(x, z)){ centerMsg('ТУТ НЕ СТАНЕ', 900); return; }
+  const c = turretCost();
+  if(coins < c) { stopPlacing(); return; }
+  coins -= c;
+  placeTurret(x, z);
+  stopPlacing();
+  updateShop();
 }
 
-function spawnWave(){
-let count=4+wave*2;
+/* ===================== КЕРУВАННЯ ===================== */
+const keys = {};
+let joy = {x:0, y:0, active:false}, shooting = false;
+const ndc = new THREE.Vector2(0,0);
+const ray = new THREE.Raycaster();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+const aim = new THREE.Vector3(0,0,10);
 
-for(let i=0;i<count;i++)makeBandit();
-
-document.getElementById("centerMsg").textContent=
-"ХВИЛЯ "+wave;
-
-setTimeout(()=>{
-document.getElementById("centerMsg").textContent="";
-},1600);
+function pickGun(k){
+  if(!owned[k]) return;
+  gun = k;
+  for(const n in gunModels) gunModels[n].visible = (n === k);
+  document.getElementById('sGun').textContent = WEAPONS[k].name;
+  updateShop();
 }
-
-// Стрільба
-function shoot(){
-let now=performance.now();
-let interval=Math.max(150,520-rate*65);
-
-if(now-lastShot<interval)return;
-lastShot=now;
-
-let dir=new THREE.Vector3(
-Math.sin(player.rotation.y),
-0,
--Math.cos(player.rotation.y)
-);
-
-let b=new THREE.Mesh(
-new THREE.SphereGeometry(.13+size*.045,8,8),
-material(0xffd34e)
-);
-
-b.position.copy(player.position)
-.add(new THREE.Vector3(0,1.5,0))
-.add(dir.clone());
-
-scene.add(b);
-
-bullets.push({
-mesh:b,
-dir:dir,
-speed:30,
-life:1.3,
-damage:1+damage
+addEventListener('keydown', e=>{
+  keys[e.code] = true;
+  if(e.code === 'Space'){ shooting = true; e.preventDefault(); }
+  if(e.code === 'Escape' && placing) stopPlacing();
+  const n = e.code.startsWith('Digit') ? +e.code.slice(5) : 0;
+  if(n >= 1 && n <= WKEYS.length) pickGun(WKEYS[n-1]);
 });
+addEventListener('keyup', e=>{ keys[e.code] = false; if(e.code === 'Space') shooting = false; });
+let mouseSeen = false;
+addEventListener('mousemove', e=>{
+  mouseSeen = true;
+  ndc.x = (e.clientX/innerWidth)*2-1;
+  ndc.y = -(e.clientY/innerHeight)*2+1;
+});
+renderer.domElement.addEventListener('mousedown', e=>{
+  audio();
+  if(e.button === 0){ if(placing) confirmPlace(); else shooting = true; }
+  if(e.button === 2 && placing) stopPlacing();
+});
+renderer.domElement.addEventListener('contextmenu', e=>{ if(placing) e.preventDefault(); });
+addEventListener('mouseup', e=>{ if(e.button===0) shooting=false; });
+addEventListener('blur', ()=>{ shooting=false; joy.x=joy.y=0; });
+addEventListener('wheel', e=>{
+  viewSize = THREE.MathUtils.clamp(viewSize + Math.sign(e.deltaY)*2, 20, 52);
+  updateCamProjection();
+}, {passive:true});
+
+/* --- два джойстики: лівий — рух, правий — приціл і вогонь (як у Brawl Stars) --- */
+function bindStick(padId, stickId, state, onRelease){
+  const pad = document.getElementById(padId), knob = document.getElementById(stickId);
+  const move = e=>{
+    const r = pad.getBoundingClientRect();
+    let dx = e.clientX-(r.left+r.width/2), dy = e.clientY-(r.top+r.height/2);
+    const max = 42, len = Math.hypot(dx,dy);
+    state.len = Math.min(1, len/max);
+    if(len > max){ dx = dx/len*max; dy = dy/len*max; }
+    state.x = dx/max; state.y = dy/max;
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+  };
+  const release = ()=>{
+    const had = state.len || 0;
+    state.x = state.y = 0; state.len = 0; state.active = false;
+    knob.style.transform = 'translate(0,0)';
+    if(onRelease) onRelease(had);
+  };
+  pad.addEventListener('pointerdown', e=>{
+    e.preventDefault(); state.active = true; audio();
+    pad.setPointerCapture(e.pointerId); move(e);
+  });
+  pad.addEventListener('pointermove', e=>{ if(state.active) move(e); });
+  pad.addEventListener('pointerup', release);
+  pad.addEventListener('pointercancel', release);
+}
+let aimJoy = {x:0, y:0, len:0, active:false};
+let tapShot = 0;
+bindStick('joystick', 'stick', joy);
+bindStick('aimPad', 'aimStick', aimJoy, had=>{
+  if(had < .22) tapShot = .12;          /* тап по правому стіку — постріл уперед */
+});
+
+addEventListener('resize', ()=>{
+  renderer.setSize(innerWidth, innerHeight);
+  updateCamProjection();
+});
+
+/* ===================== КРАМНИЦЯ ===================== */
+const lvl = () => ({rate, damage, size, heal:heals, turpow});
+const price = k => k === 'heal' ? costs.heal : costs[k]*(lvl()[k]+1);
+
+/* рядки зі зброєю будуються один раз із таблиці WEAPONS */
+{
+  const page = document.getElementById('pageW');
+  for(const k of WKEYS){
+    const w = WEAPONS[k];
+    const row = document.createElement('div');
+    row.className = 'up'; row.id = 'row_'+k;
+    row.innerHTML = `<div class="ico">${w.ico}</div>
+      <div class="mid"><div class="nm">${w.name}</div><div class="ds">${w.ds}</div></div>
+      <button id="gun_${k}">—</button>`;
+    page.appendChild(row);
+  }
+  for(const k of WKEYS)
+    document.getElementById('gun_'+k).addEventListener('click', ()=>{
+      audio();
+      if(owned[k]){ pickGun(k); return; }
+      const c = WEAPONS[k].cost;
+      if(coins < c) return;
+      coins -= c; owned[k] = true; blast('coin');
+      centerMsg(WEAPONS[k].name.toUpperCase() + ' — ТВІЙ!', 1200);
+      pickGun(k);
+    });
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    document.getElementById('page'+t.dataset.t.toUpperCase()).classList.add('on');
+  }));
+  document.getElementById('shopToggle').addEventListener('click', ()=>{
+    const s = document.getElementById('shop');
+    s.classList.toggle('folded');
+    document.getElementById('shopToggle').textContent = s.classList.contains('folded') ? '▴' : '▾';
+  });
 }
 
-function killBandit(i){
-let e=bandits[i];
+let shopSig = '';
+function updateShop(force){
+  /* викликається щокадру — але DOM чіпаємо лише коли щось справді змінилось */
+  const sig = [coins, gun, rate, damage, size, heals, turpow, turrets.length, placing,
+    Math.round(health), turrets.filter(t=>t.hp < t.maxhp).length,
+    WKEYS.filter(k=>owned[k]).join()].join('|');
+  if(sig === shopSig && !force) return;
+  shopSig = sig;
+  document.getElementById('shopCoins').textContent = coins + ' 🪙';
+  for(const k of ['rate','damage','size','heal','turpow']){
+    const level = lvl()[k], maxed = k !== 'heal' && level >= LVLMAX;
+    const pips = document.getElementById(k+'Pips');
+    if(pips){
+      if(pips.children.length !== LVLMAX){
+        pips.innerHTML = '';
+        for(let i=0;i<LVLMAX;i++)
+          pips.appendChild(Object.assign(document.createElement('div'), {className:'pip'}));
+      }
+      [...pips.children].forEach((p,i)=>p.className = 'pip'+(i<Math.min(level,LVLMAX)?' on':''));
+    }
+    const btn = document.getElementById(k+'Btn');
+    btn.textContent = maxed ? 'МАКС' : price(k)+' 🪙';
+    btn.disabled = maxed || coins < price(k) || (k === 'heal' && health >= maxHealth);
+  }
+  for(const k of WKEYS){
+    const btn = document.getElementById('gun_'+k), row = document.getElementById('row_'+k);
+    if(owned[k]){
+      btn.textContent = gun === k ? 'В РУЦІ' : 'ВЗЯТИ';
+      btn.disabled = gun === k;
+      btn.className = gun === k ? 'sel' : '';
+      row.classList.toggle('active', gun === k);
+    } else {
+      btn.textContent = WEAPONS[k].cost + ' 🪙';
+      btn.disabled = coins < WEAPONS[k].cost;
+      btn.className = ''; row.classList.remove('active');
+    }
+  }
+  const tb = document.getElementById('turretBtn');
+  const full = turrets.length >= TURRET_MAX;
+  tb.textContent = full ? 'МАКС' : turretCost() + ' 🪙';
+  tb.disabled = full || coins < turretCost() || placing;
+  const rb = document.getElementById('repairBtn');
+  const hurt = turrets.some(t=>t.hp < t.maxhp);
+  rb.textContent = '40 🪙';
+  rb.disabled = !hurt || coins < 40;
+}
+function buy(k){
+  if(k !== 'heal' && lvl()[k] >= LVLMAX) return;
+  const p = price(k);
+  if(coins < p) return;
+  if(k === 'heal'){
+    if(health >= maxHealth) return;
+    health = Math.min(maxHealth, health+40); heals++;
+    puff(player.position.x, 1.5, player.position.z, 0x6ddc73, 12, 2.2, .2);
+  }
+  coins -= p;
+  if(k === 'rate') rate++;
+  if(k === 'damage') damage++;
+  if(k === 'size') size++;
+  if(k === 'turpow') turpow++;
+  blast('coin'); updateShop();
+}
+['rate','damage','size','heal','turpow'].forEach(k =>
+  document.getElementById(k+'Btn').addEventListener('click', ()=>{ audio(); buy(k); }));
+document.getElementById('turretBtn').addEventListener('click', ()=>{ audio(); startPlacing(); });
+document.getElementById('placeBtn').addEventListener('click', ()=>{ audio(); confirmPlace(); });
+document.getElementById('placeCancel').addEventListener('click', ()=>stopPlacing());
+document.getElementById('repairBtn').addEventListener('click', ()=>{
+  audio();
+  if(coins < 40 || !turrets.some(t=>t.hp < t.maxhp)) return;
+  coins -= 40;
+  for(const t of turrets){
+    t.hp = t.maxhp;
+    puff(t.g.position.x, 1.2, t.g.position.z, 0x7fe06a, 8, 1.8, .14);
+  }
+  blast('build'); updateShop();
+});
 
-scene.remove(e);
-bandits.splice(i,1);
+/* ===================== БАНДИТИ =====================
+   Темні, згорблені, у чорних банданах — повна протилежність шерифу. */
+const B_SHIRTS = [0x5b3a33, 0x3d3d44, 0x4e4029, 0x463046, 0x2f4440];
+const B_LEG = mat(0x33291f,.95), B_BOOT = mat(0x241711,.8),
+      B_SKIN = mat(0xa9764c,.8), B_HAT = new THREE.MeshStandardMaterial({
+        color:0x1b1410, roughness:.9, side:THREE.DoubleSide, envMapIntensity:.4}),
+      B_MASK = mat(0x15161a,.9), B_BAND = mat(0x7a1f18,.9);
+function makeBandit(boss=false){
+  const g = new THREE.Group();
+  const a = Math.random()*6.283, r = 20 + Math.random()*6;
+  g.position.set(Math.cos(a)*r, 0, Math.sin(a)*r);
+  const s = boss ? 1.5 : .9 + Math.random()*.2;
+  g.scale.setScalar(s);
+  /* клонуємо лише ті два матеріали, що блимають від влучання — решта спільні */
+  const shirt = mat(boss ? 0x241d2b : B_SHIRTS[(Math.random()*B_SHIRTS.length)|0], .92);
+  const skin = B_SKIN.clone();
+  const hatM = boss ? B_HAT.clone() : B_HAT;
+  if(boss) hatM.color.setHex(0x100b07);
 
-kills++;
-coins+=5+Math.floor(wave/2);
+  const legs = [new THREE.Group(), new THREE.Group()];
+  legs[0].position.set(-.15,.78,0); legs[1].position.set(.15,.78,0);
+  g.add(legs[0], legs[1]);
+  for(const l of legs){
+    addCyl(.13,.12,.76,8,B_LEG,0,-.38,0,l);
+    addBox(.23,.16,.36,B_BOOT,0,-.82,.06,l);
+  }
+  addCyl(.28,.37,.78,10,shirt,0,1.2,0,g);
+  /* плащ-пильник за спиною */
+  const coat = addBox(.62,.9,.1,shirt,0,1.08,-.3,g); coat.rotation.x = -.06;
+  const h = addSph(.24,skin,0,1.78,0,g,12,10);
+  /* бандана, що ховає пів обличчя */
+  const mask = addSph(.247,B_MASK,0,1.73,.02,g,12,8);
+  mask.scale.set(1.02,.56,1.02);
+  addBox(.1,.1,.1,B_MASK,0,1.72,-.22,g).rotation.y = .6;
+  addSph(.04,EYE,-.095,1.85,.2,g,6,5);
+  addSph(.04,EYE, .095,1.85,.2,g,6,5);
+  addCyl(.25,.26,.13,12,B_BAND,0,1.66,0,g);
+  const hat = hatMesh(boss ? .58 : .52, boss ? .3 : .27, .34, hatM);
+  hat.position.y = 1.95; g.add(hat);
+  addCyl(.1,.09,.5,8,shirt,.34,1.42,.2,g).rotation.x = Math.PI/2.4;
+  addCyl(.1,.09,.5,8,shirt,-.34,1.42,.2,g).rotation.x = Math.PI/2.4;
+  addBlob(g, .5);
 
-if(Math.random()<.25){
-let d=new THREE.Mesh(
-new THREE.CylinderGeometry(.22,.22,.06,12),
-material(0xffc32d)
-);
-
-d.position.set(e.position.x,.35,e.position.z);
-scene.add(d);
-drops.push(d);
+  const hp = boss ? 26 + wave*4 : 2 + Math.floor(wave*.75);
+  g.userData = {hp, maxhp:hp, speed: boss ? 1.0 : 1.15 + wave*.08, scale0:s,
+    legs, phase: Math.random()*6.3, flash:0, boss, dying:0, radius: boss?1.5:.95,
+    flashMats:[shirt, skin], target:null,
+    bar: makeBar(boss ? 2.4 : 1.25, boss ? .22 : .15)};
+  scene.add(g); bandits.push(g);
 }
 
-updateShop();
+function centerMsg(text, ms=1700){
+  const el = document.getElementById('centerMsg');
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(centerMsg.t);
+  centerMsg.t = setTimeout(()=>el.classList.remove('show'), ms);
+}
+function spawnWave(){
+  const count = 4 + wave*2;
+  for(let i=0;i<count;i++) makeBandit();
+  if(wave === 5 || wave === 10) makeBandit(true);
+  centerMsg(wave === 10 ? 'ОСТАННЯ ХВИЛЯ!' : 'ХВИЛЯ ' + wave);
+  blast('wave');
 }
 
-// Завершення гри
+/* ===================== СТРІЛЬБА ===================== */
+const bulletGeo = new THREE.SphereGeometry(1,8,8);
+const bulletMat = new THREE.MeshBasicMaterial({color:0xffe07a});
+const dynaMat = new THREE.MeshStandardMaterial({color:0xb33a2a, roughness:.8});
+const trailGold = new THREE.MeshBasicMaterial({color:0xffc24a, transparent:true,
+  opacity:.45, depthWrite:false});
+const trailBlue = new THREE.MeshBasicMaterial({color:0x9fd8ff, transparent:true,
+  opacity:.45, depthWrite:false});
+
+function spawnBullet(from, dir, w, dmg, radius, fromTurret){
+  const b = new THREE.Mesh(bulletGeo, w.lob ? dynaMat : bulletMat);
+  b.scale.setScalar(radius);
+  b.position.copy(from);
+  scene.add(b);
+  if(!w.lob){
+    const trail = new THREE.Mesh(
+      cached('trailG', ()=>new THREE.CylinderGeometry(.45, .1, 10, 6)),
+      fromTurret ? trailBlue : trailGold);
+    trail.rotation.x = Math.PI/2; trail.position.z = -5.4;
+    b.add(trail);
+    b.rotation.y = Math.atan2(dir.x, dir.z);
+  }
+  bullets.push({mesh:b, dir:dir.clone(), speed:w.speed, life:w.life, damage:dmg,
+    radius, pierce:w.pierce || 0, hit:[], lob:!!w.lob, vy: w.lob ? 7.2 : 0,
+    blastR: w.blastR || 0});
+  return b;
+}
+
+function explode(pos, radius, dmg){
+  puff(pos.x, pos.y, pos.z, 0xffb347, 18, 5.5, .3);
+  puff(pos.x, pos.y, pos.z, 0x5a4a3a, 12, 3.4, .42);
+  for(const e of bandits){
+    if(e.userData.dying) continue;
+    const d = Math.hypot(e.position.x-pos.x, e.position.z-pos.z);
+    if(d < radius) hurtBandit(e, Math.max(1, Math.round(dmg*(1 - d/radius*.55))),
+      {x:e.position.x, y:1.2, z:e.position.z});
+  }
+  shake = Math.min(.34, shake + .22);
+  blast('boom');
+}
+
+function shoot(){
+  const w = WEAPONS[gun];
+  const now = performance.now();
+  /* покращення швидкості стрільби скорочує паузу на 11 % за рівень */
+  const interval = Math.max(85, w.rate * (1 - rate*.11));
+  if(now - lastShot < interval) return;
+  lastShot = now;
+  const base = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
+  const radius = w.rad + size*.04;
+  const dmg = w.dmg + damage;
+  const origin = tmpV.copy(player.position).add(upV).addScaledVector(base, 1.15);
+  for(let i=0;i<w.pellets;i++){
+    const off = w.pellets > 1
+      ? (i/(w.pellets-1) - .5) * w.spread * 2
+      : (Math.random()-.5) * w.spread;
+    const a = Math.atan2(base.x, base.z) + off;
+    spawnBullet(origin, new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), w, dmg, radius, false);
+  }
+  flash.visible = true; flashLight.intensity = w.lob ? 0 : 3.4;
+  flash.scale.setScalar((w.pellets > 1 ? 1.25 : .8) + size*.15);
+  puff(player.position.x + base.x*1.2, 1.5, player.position.z + base.z*1.2,
+    0xd8c29a, 3, 1.4, .09);
+  shake = Math.min(.22, shake + (w.pellets > 1 ? .13 : .07));
+  blast(w.snd);
+}
+
+function dropCoin(pos, big){
+  const m = new THREE.Mesh(cylGeo(.24,.24,.07,14), GOLD);
+  m.rotation.x = Math.PI/2; m.position.set(pos.x, .5, pos.z); m.castShadow = true;
+  scene.add(m);
+  drops.push({m, value: big ? 12 : 4, t: Math.random()*6});
+}
+function hurtBandit(e, dmg, at){
+  const u = e.userData;
+  if(u.dying) return;
+  u.hp -= dmg; u.flash = .12;
+  puff(at.x, at.y === undefined ? 1.2 : at.y, at.z, 0xc9a06a, 5, 2.4, .11);
+  if(u.hp <= 0){
+    u.dying = .01; kills++;
+    coins += (u.boss ? 60 : 5) + Math.floor(wave/2);
+    puff(e.position.x, 1.1, e.position.z, 0xb08b5c, u.boss?26:12, 3.2, .18);
+    if(u.boss || Math.random() < .3) dropCoin(e.position, u.boss);
+    blast('hit'); updateShop();
+  }
+}
+
+/* ===================== ФІНАЛ ===================== */
 function endGame(win){
-started=false;
-
-document.getElementById("overlay").style.display="flex";
-
-document.getElementById("card").innerHTML=`
-<h1>${win?"ПЕРЕМОГА! 🤠":"ГРУ ЗАВЕРШЕНО"}</h1>
-<p>${win?"Ти очистив Дикий Захід!":"Бандити захопили містечко."}</p>
-<p>Знищено бандитів: ${kills}<br>
-Монет: ${coins}</p>
-<button onclick="resetGame()">ГРАТИ ЩЕ РАЗ</button>
-`;
+  started = false; shooting = false; aimLine.visible = false;
+  stopPlacing();
+  document.getElementById('overlay').style.display = 'flex';
+  document.getElementById('card').innerHTML = `
+    <h1>${win ? 'ПЕРЕМОГА! 🤠' : 'ГРУ ЗАВЕРШЕНО'}</h1>
+    <div class="sub">${win ? 'Містечко врятоване' : 'Бандити захопили містечко'}</div>
+    <div class="hr"></div>
+    <p>${win ? 'Ти очистив Дикий Захід від усіх десяти хвиль. Шериф би пишався.'
+             : 'Цього разу їх було забагато. Спробуй купити кращу зброю або більше турелей.'}</p>
+    <div class="score">
+      Знищено бандитів: <b class="gold">${kills}</b><br>
+      Дійшов до хвилі: <b class="gold">${wave} / ${MAXW}</b><br>
+      Зібрано монет: <b class="gold">${coins}</b>
+    </div>
+    <button id="again">ГРАТИ ЩЕ РАЗ</button>`;
+  document.getElementById('again').addEventListener('click', resetGame);
 }
-
 function resetGame(){
-bandits.forEach(x=>scene.remove(x));
-bullets.forEach(x=>scene.remove(x.mesh));
-drops.forEach(x=>scene.remove(x));
-
-bandits=[];
-bullets=[];
-drops=[];
-
-coins=0;
-wave=1;
-kills=0;
-health=100;
-
-rate=0;
-damage=0;
-size=0;
-
-player.position.set(0,0,0);
-
-updateShop();
-
-document.getElementById("overlay").style.display="none";
-
-started=true;
-spawnWave();
+  bandits.forEach(b=>{ scene.remove(b); scene.remove(b.userData.bar); });
+  bullets.forEach(b=>scene.remove(b.mesh));
+  drops.forEach(d=>scene.remove(d.m));
+  fx.forEach(f=>scene.remove(f.m));
+  turrets.forEach(t=>{ scene.remove(t.g); scene.remove(t.bar); });
+  bandits = []; bullets = []; drops = []; turrets = []; fx.length = 0;
+  coins = 0; wave = 1; kills = 0; health = maxHealth;
+  rate = damage = size = heals = turpow = 0;
+  owned = {revolver:true};
+  waveWait = 0; shake = 0; hurtFlash = 0;
+  player.position.set(0,0,0);
+  stopPlacing();
+  pickGun('revolver');
+  updateShop();
+  document.getElementById('overlay').style.display = 'none';
+  started = true;
+  spawnWave();
 }
+document.getElementById('start').addEventListener('click', ()=>{ audio(); resetGame(); });
 
-document.getElementById("start").onclick=resetGame;
+/* ===================== ОНОВЛЕННЯ ===================== */
+const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmpV = new THREE.Vector3();
+const upV = new THREE.Vector3(0,1.5,0);
+let walkPhase = 0, dustTimer = 0;
 
-// Основна логіка
 function update(dt){
-if(!started)return;
+  /* поворот камери працює й у меню */
+  if(keys.KeyQ) camAngle -= dt*1.4;
+  if(keys.KeyE) camAngle += dt*1.4;
+  if(!started) return;
 
-// Рух джойстиком
-let move=new THREE.Vector3(joy.x,0,joy.y);
+  /* --- рух у площині екрана (враховує поворот камери) --- */
+  let ix = joy.x, iz = joy.y;
+  if(keys.KeyW || keys.ArrowUp)    iz -= 1;
+  if(keys.KeyS || keys.ArrowDown)  iz += 1;
+  if(keys.KeyA || keys.ArrowLeft)  ix -= 1;
+  if(keys.KeyD || keys.ArrowRight) ix += 1;
+  const ilen = Math.hypot(ix, iz);
+  if(ilen > .02){
+    const ca = Math.cos(camAngle), sa = Math.sin(camAngle);
+    const mx = ix*ca - iz*sa, mz = ix*sa + iz*ca;
+    const sp = 9.5 * Math.min(1, ilen) / Math.hypot(mx, mz);
+    player.position.x += mx * sp * dt;
+    player.position.z += mz * sp * dt;
+    walkPhase += dt*11;
+    dustTimer -= dt;
+    if(dustTimer <= 0){
+      dustTimer = .13;
+      puff(player.position.x, .12, player.position.z, 0xc5a271, 2, .8, .12);
+    }
+  } else walkPhase += dt*2;
+  const swing = Math.sin(walkPhase) * (ilen > .02 ? .5 : .04);
+  legL.rotation.x = swing; legR.rotation.x = -swing;
+  torso.position.y = 1.27 + Math.abs(Math.sin(walkPhase))*.03;
+  player.position.x = THREE.MathUtils.clamp(player.position.x, -26, 26);
+  player.position.z = THREE.MathUtils.clamp(player.position.z, -26, 26);
 
-if(move.lengthSq()>.01){
-move.normalize().multiplyScalar(
-9*dt*Math.min(1,Math.hypot(joy.x,joy.y))
-);
+  /* --- приціл: правий джойстик має пріоритет над мишею --- */
+  let aiming = false;
+  if(aimJoy.active && aimJoy.len > .2){
+    const ca = Math.cos(camAngle), sa = Math.sin(camAngle);
+    const ax = aimJoy.x*ca - aimJoy.y*sa, az = aimJoy.x*sa + aimJoy.y*ca;
+    player.rotation.y = Math.atan2(ax, az);
+    aiming = true;
+  } else {
+    ray.setFromCamera(ndc, camera);
+    if(ray.ray.intersectPlane(groundPlane, tmp)) aim.copy(tmp);
+    player.rotation.y = Math.atan2(aim.x - player.position.x, aim.z - player.position.z);
+  }
+  armL.rotation.x = -.15 + Math.sin(walkPhase)*.12;
+
+  /* лінія прицілювання на землі */
+  aimLine.visible = aiming;
+  if(aiming){
+    aimLine.position.set(player.position.x, player.position.y + .07, player.position.z);
+    aimLine.rotation.y = player.rotation.y;
+    aimLine.material.opacity = .22 + aimJoy.len*.3;
+  }
+
+  /* --- привид турелі під час розстановки --- */
+  if(placing){
+    if(mouseSeen && !aimJoy.active){
+      ghostPos.set(THREE.MathUtils.clamp(aim.x,-25,25), 0, THREE.MathUtils.clamp(aim.z,-25,25));
+    } else {
+      /* на телефоні ставимо перед гравцем: крутиш героя — крутиться й привид */
+      ghostPos.set(player.position.x + Math.sin(player.rotation.y)*3.2, 0,
+                   player.position.z + Math.cos(player.rotation.y)*3.2);
+    }
+    const ok = spotFree(ghostPos.x, ghostPos.z);
+    ghostTurret.position.copy(ghostPos);
+    ghostRing.position.set(ghostPos.x, .08, ghostPos.z);
+    const col = ok ? 0x7fe06a : 0xe0553a;
+    ghostTurret.traverse(o=>{ if(o.isMesh) o.material.color.setHex(col); });
+    ghostRing.material.color.setHex(col);
+    document.getElementById('placeHint').textContent =
+      ok ? 'Турель стане тут' : 'Тут зайнято — посунь';
+    document.getElementById('placeBtn').disabled = !ok;
+  }
+
+  if(tapShot > 0) tapShot -= dt;
+  if(!placing && (shooting || aiming || tapShot > 0)) shoot();
+  if(flash.visible){
+    flash.material.opacity -= dt*9; flashLight.intensity *= .72;
+    if(flash.material.opacity <= 0){
+      flash.visible = false; flash.material.opacity = .9; flashLight.intensity = 0;
+    }
+  }
+
+  /* --- турелі стріляють самі --- */
+  for(let i=turrets.length-1;i>=0;i--){
+    const t = turrets[i];
+    if(t.hp <= 0){
+      explodeTurret(t); turrets.splice(i,1); updateShop(); continue;
+    }
+    /* найближча ціль у радіусі */
+    let best = null, bd = TURRET_RANGE;
+    for(const e of bandits){
+      if(e.userData.dying) continue;
+      const d = Math.hypot(e.position.x-t.g.position.x, e.position.z-t.g.position.z);
+      if(d < bd){ bd = d; best = e; }
+    }
+    if(best){
+      const ang = Math.atan2(best.position.x - t.g.position.x, best.position.z - t.g.position.z);
+      /* плавний доворот ствола */
+      let d = ang - t.head.rotation.y;
+      while(d > Math.PI) d -= Math.PI*2;
+      while(d < -Math.PI) d += Math.PI*2;
+      t.head.rotation.y += THREE.MathUtils.clamp(d, -6*dt, 6*dt);
+      t.cool -= dt;
+      if(t.cool <= 0 && Math.abs(d) < .3){
+        t.cool = .28;
+        const dir = new THREE.Vector3(Math.sin(ang), 0, Math.cos(ang));
+        spawnBullet(tmpV.set(t.g.position.x, 1.6, t.g.position.z).addScaledVector(dir, .9),
+          dir, {speed:48, life:1.2}, 1 + turpow + Math.floor(damage/2), .1, true);
+        t.mf.visible = true; t.mfT = .06;
+        blast('turret');
+      }
+    } else t.head.rotation.y += dt*.35;       /* чатує, поволі крутиться */
+    if(t.mfT > 0){ t.mfT -= dt; if(t.mfT <= 0) t.mf.visible = false; }
+    if(t.flag) t.flag.rotation.z = Math.sin(performance.now()*.004 + i)*.18;
+    setBar(t.bar, t.hp/t.maxhp, t.hp < t.maxhp ? 1 : .55);
+  }
+
+  /* --- кулі --- */
+  for(let i=bullets.length-1;i>=0;i--){
+    const b = bullets[i];
+    b.mesh.position.addScaledVector(b.dir, b.speed*dt);
+    if(b.lob){
+      b.vy -= 11*dt;
+      b.mesh.position.y += b.vy*dt;
+      b.mesh.rotation.x += dt*9;
+    }
+    b.life -= dt;
+    let done = false;
+    for(const e of bandits){
+      if(e.userData.dying || b.hit.includes(e)) continue;
+      tmp2.copy(e.position); tmp2.y += 1.2*e.scale.x;
+      if(b.mesh.position.distanceTo(tmp2) < .55*e.scale.x + b.radius + .35){
+        if(b.blastR){ done = true; break; }
+        hurtBandit(e, b.damage, b.mesh.position);
+        b.hit.push(e);
+        if(b.hit.length > b.pierce) done = true;
+        break;
+      }
+    }
+    if(b.lob && b.mesh.position.y <= .25) done = true;
+    if(done || b.life <= 0){
+      if(b.blastR) explode(b.mesh.position, b.blastR, b.damage);
+      scene.remove(b.mesh); bullets.splice(i,1);
+    }
+  }
+
+  /* --- бандити --- */
+  for(let i=bandits.length-1;i>=0;i--){
+    const e = bandits[i], u = e.userData;
+
+    if(u.dying){
+      /* падає, тоне в піску й зіщулюється. Масштабом, а не прозорістю:
+         матеріали в бандитів спільні, тож гасити opacity означало б
+         зробити напівпрозорими всіх одразу. */
+      u.dying += dt;
+      e.rotation.x = Math.min(Math.PI/2, u.dying*5);
+      e.position.y = -Math.min(.6, u.dying*.9);
+      const k = Math.max(.001, 1 - u.dying*1.35);
+      e.scale.setScalar(u.scale0 * k);
+      setBar(u.bar, u.hp/u.maxhp, Math.max(0, 1 - u.dying*1.6)*.8);
+      if(u.dying > .72){ scene.remove(e); scene.remove(u.bar); bandits.splice(i,1); }
+      continue;
+    }
+
+    if(u.flash > 0){
+      u.flash -= dt;
+      const on = u.flash > 0;
+      for(const m of u.flashMats) m.emissive.setHex(on ? 0x8a3320 : 0x000000);
+    }
+
+    /* ціль: гравець, але турель поруч перетягує увагу на себе */
+    let tx = player.position.x, tz = player.position.z, tur = null;
+    const dPlayer = Math.hypot(tx-e.position.x, tz-e.position.z);
+    let bestD = Math.min(dPlayer, 9);
+    for(const t of turrets){
+      const d = Math.hypot(t.g.position.x-e.position.x, t.g.position.z-e.position.z);
+      if(d < bestD){ bestD = d; tur = t; tx = t.g.position.x; tz = t.g.position.z; }
+    }
+
+    tmp.set(tx - e.position.x, 0, tz - e.position.z);
+    const dist = tmp.length();
+    u.phase += dt*9;
+    const sw = Math.sin(u.phase)*.45;
+    u.legs[0].rotation.x = sw; u.legs[1].rotation.x = -sw;
+
+    const reach = (tur ? 1.3 : 1.6) + u.radius;
+    if(dist > reach){
+      tmp.normalize();
+      for(const o of bandits){
+        if(o === e || o.userData.dying) continue;
+        tmp2.copy(e.position).sub(o.position); tmp2.y = 0;
+        const d = tmp2.length();
+        if(d < 1.2 && d > .001) tmp.addScaledVector(tmp2.normalize(), .55);
+      }
+      tmp.normalize();
+      e.position.addScaledVector(tmp, u.speed*dt);
+      e.rotation.y = Math.atan2(tmp.x, tmp.z);
+      e.position.y = Math.abs(Math.sin(u.phase))*.05;
+    } else if(tur){
+      tur.hp -= (u.boss ? 24 : 9) * dt;
+      tur.flash = .1;
+      puff(tur.g.position.x + (Math.random()-.5), 1.1, tur.g.position.z + (Math.random()-.5),
+        0xd0b48a, 1, 1.2, .08);
+    } else {
+      health -= (u.boss ? 16 : Math.max(4, wave*1.1)) * dt;
+      hurtFlash = .4;
+      shake = Math.min(.18, shake + dt*1.4);
+    }
+    setBar(u.bar, u.hp/u.maxhp);
+  }
+
+  /* --- монети --- */
+  for(let i=drops.length-1;i>=0;i--){
+    const d = drops[i];
+    d.t += dt;
+    d.m.rotation.z += dt*4;
+    d.m.position.y = .45 + Math.sin(d.t*3)*.12;
+    if(d.m.position.distanceTo(player.position) < 1.8){
+      coins += d.value; blast('coin');
+      puff(d.m.position.x, .8, d.m.position.z, 0xffd87a, 6, 1.6, .1);
+      scene.remove(d.m); drops.splice(i,1); updateShop();
+    }
+  }
+
+  /* --- частинки --- */
+  for(let i=fx.length-1;i>=0;i--){
+    const f = fx[i];
+    f.life -= dt;
+    f.m.position.addScaledVector(f.v, dt);
+    f.v.y -= 2.4*dt;
+    f.m.scale.multiplyScalar(1 + f.grow*dt);
+    f.m.material.opacity = Math.max(0, f.life*1.3);
+    if(f.life <= 0){ scene.remove(f.m); fx.splice(i,1); }
+  }
+
+  /* --- наступна хвиля --- */
+  if(bandits.length === 0){
+    waveWait += dt;
+    if(waveWait > 2.4){
+      if(wave >= MAXW){ endGame(true); return; }
+      wave++; waveWait = 0; spawnWave();
+    } else if(waveWait > .05 && waveWait < .12 && wave < MAXW){
+      centerMsg('ХВИЛЮ ЗАЧИЩЕНО', 1200);
+    }
+  } else waveWait = 0;
+
+  /* --- HUD --- */
+  document.getElementById('sWave').textContent = wave + ' / ' + MAXW;
+  document.getElementById('sCoins').textContent = coins;
+  document.getElementById('sBandits').textContent = bandits.filter(b=>!b.userData.dying).length;
+  const hp = Math.max(0, health/maxHealth);
+  const bar = document.getElementById('hpBar');
+  bar.style.width = (hp*100)+'%';
+  bar.className = hp < .3 ? 'low' : hp < .6 ? 'mid' : '';
+  if(hurtFlash > 0) hurtFlash -= dt;
+  document.getElementById('vignette').style.opacity =
+    (hurtFlash > 0 ? .85 : (hp < .3 ? .35 + Math.sin(performance.now()/260)*.12 : 0)).toFixed(2);
+  updateShop();
+  if(health <= 0) endGame(false);
 }
 
-player.position.add(move);
-
-player.position.x=THREE.MathUtils.clamp(player.position.x,-27,27);
-player.position.z=THREE.MathUtils.clamp(player.position.z,-27,27);
-
-// Напрямок ковбоя
-let dx=mouse.x-innerWidth/2;
-let dy=mouse.y-innerHeight/2;
-
-player.rotation.y=Math.atan2(dx,Math.max(1,Math.abs(dy)))*(dy>0?-1:1);
-
-if(shooting)shoot();
-
-// Кулі
-for(let i=bullets.length-1;i>=0;i--){
-let b=bullets[i];
-
-b.mesh.position.addScaledVector(b.dir,b.speed*dt);
-b.life-=dt;
-
-let hit=false;
-
-for(let j=bandits.length-1;j>=0;j--){
-let target=bandits[j].position.clone();
-target.y+=1;
-
-if(b.mesh.position.distanceTo(target)<.9){
-bandits[j].userData.hp-=b.damage;
-
-if(bandits[j].userData.hp<=0){
-killBandit(j);
+function explodeTurret(t){
+  puff(t.g.position.x, 1.0, t.g.position.z, 0x8a6a4a, 16, 3.4, .22);
+  puff(t.g.position.x, 1.2, t.g.position.z, 0xffa347, 10, 3.0, .18);
+  scene.remove(t.g); scene.remove(t.bar);
+  blast('hit');
+  centerMsg('ТУРЕЛЬ ЗНИЩЕНО', 900);
 }
 
-hit=true;
-break;
-}
-}
-
-if(hit||b.life<=0){
-scene.remove(b.mesh);
-bullets.splice(i,1);
-}
-}
-
-// Бандити переслідують ковбоя
-for(let e of bandits){
-let to=player.position.clone().sub(e.position);
-let dist=to.length();
-
-if(dist>4){
-to.normalize();
-e.position.addScaledVector(to,e.userData.speed*dt);
-e.rotation.y=Math.atan2(to.x,-to.z);
-}else{
-health-=Math.max(3,wave*.8)*dt;
-}
-}
-
-// Монети
-for(let i=drops.length-1;i>=0;i--){
-if(drops[i].position.distanceTo(player.position)<1.5){
-coins+=3;
-scene.remove(drops[i]);
-drops.splice(i,1);
-updateShop();
-}
-}
-
-// Наступна хвиля
-if(bandits.length===0){
-waveWait+=dt;
-
-if(waveWait>2.5){
-if(wave>=10){
-endGame(true);
-return;
-}
-
-wave++;
-waveWait=0;
-spawnWave();
-}
-}else{
-waveWait=0;
-}
-
-// Інтерфейс
-document.getElementById("stats").innerHTML=`
-Хвиля: ${wave} / 10<br>
-Монети: ${coins}<br>
-Бандити: ${bandits.length}<br>
-Здоров'я: ${Math.max(0,Math.ceil(health))}
-`;
-
-if(health<=0)endGame(false);
-}
-
-// Камера
-let prev=performance.now();
+/* ===================== ЦИКЛ ===================== */
+let prev = performance.now();
+const camTarget = new THREE.Vector3(), camPos = new THREE.Vector3();
+const focus = new THREE.Vector3();
 
 function loop(now){
-let dt=Math.min(.04,(now-prev)/1000);
-prev=now;
+  requestAnimationFrame(loop);
+  const dt = Math.min(.04, (now - prev)/1000);
+  prev = now;
 
-update(dt);
+  update(dt);
+  updateWeeds(dt, now);
 
-camera.position.lerp(
-new THREE.Vector3(
-player.position.x,
-12,
-player.position.z+17
-),.09
-);
+  /* --- ізометрична камера --- */
+  focus.lerp(player.position, 1 - Math.pow(.0015, dt));
+  camTarget.set(focus.x, 1.0, focus.z);
+  camPos.set(
+    focus.x + Math.sin(camAngle)*CAM_DIST*0.577,
+    CAM_DIST*CAM_ELEV*0.577,
+    focus.z + Math.cos(camAngle)*CAM_DIST*0.577
+  );
+  camera.position.copy(camPos);
+  if(shake > 0){
+    shake = Math.max(0, shake - dt*1.1);
+    camera.position.x += (Math.random()-.5)*shake*1.4;
+    camera.position.y += (Math.random()-.5)*shake*1.4;
+  }
+  camera.lookAt(camTarget);
 
-camera.lookAt(player.position.x,0,player.position.z);
+  /* смуги здоров'я дивляться в камеру */
+  playerBar.position.set(player.position.x, player.position.y + 2.9, player.position.z);
+  playerBar.quaternion.copy(camera.quaternion);
+  setBar(playerBar, health/maxHealth, started ? 1 : 0);
+  for(const e of bandits){
+    const b = e.userData.bar;
+    b.position.set(e.position.x, (e.userData.boss ? 3.6 : 2.55)*e.scale.x + e.position.y, e.position.z);
+    b.quaternion.copy(camera.quaternion);
+  }
+  for(const t of turrets){
+    t.bar.position.set(t.g.position.x, 2.3, t.g.position.z);
+    t.bar.quaternion.copy(camera.quaternion);
+  }
 
-renderer.render(scene,camera);
+  /* сонце йде за гравцем, щоб тіні були завжди чіткі */
+  sun.position.set(focus.x - 34, 46, focus.z - 22);
+  sun.target.position.copy(focus);
+  sky.position.set(camera.position.x, 0, camera.position.z);
 
-requestAnimationFrame(loop);
+  renderer.render(scene, camera);
 }
-
+pickGun('revolver');
 updateShop();
+setBar(playerBar, 1, 0);
 requestAnimationFrame(loop);
 </script>
-</body>
-</html>
